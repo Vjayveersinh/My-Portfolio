@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue Leak Detection System | Jayveersinh Vihol</title>
+  <meta
+    name="description"
+    content="A Shopify-focused revenue intelligence system that detects discount-related revenue leakage and exports Shopify webhook order data to AWS S3 for cloud-based storage and future processing."
+  />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-soft: #111111;
+      --panel: #151515;
+      --panel-2: #1b1b1b;
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #f5f5f0;
+      --muted: #b8b8b0;
+      --accent: #d6ff3f;
+      --accent-2: #8fd400;
+      --danger: #ff8e8e;
+      --max: 1240px;
+      --radius: 22px;
+      --shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(214,255,63,0.07), transparent 30%),
+        radial-gradient(circle at 85% 20%, rgba(214,255,63,0.05), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: min(92%, var(--max));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 10, 10, 0.72);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.94rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0c0c0c;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #e1ff66;
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      padding: 26px 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 6rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      max-width: 880px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 .muted-line {
+      color: #7d7d78;
+      display: block;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 760px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -40% auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(214,255,63,0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    .mini-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #c7c7be;
+      margin-bottom: 14px;
+    }
+
+    .finding-stack {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .finding {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .finding .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .finding .top strong {
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(214,255,63,0.13);
+      color: var(--accent);
+      border: 1px solid rgba(214,255,63,0.22);
+    }
+
+    .badge-roadmap {
+      background: rgba(255,255,255,0.06);
+      color: #ddddcf;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .badge-issue {
+      background: rgba(255,142,142,0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255,142,142,0.24);
+    }
+
+    .finding p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 34px;
+    }
+
+    .stat {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+
+    .stat .num {
+      font-size: clamp(1.7rem, 3vw, 3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    section {
+      padding: 72px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 30px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 780px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      min-height: 100%;
+    }
+
+    .card-number {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      letter-spacing: -0.03em;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    .card ul {
+      padding-left: 18px;
+      margin-top: 10px;
+    }
+
+    .process {
+      display: grid;
+      gap: 16px;
+    }
+
+    .process-step {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .process-step:last-child {
+      border-bottom: 0;
+    }
+
+    .process-step .step {
+      color: var(--accent);
+      font-size: 0.84rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding-top: 4px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(214,255,63,0.09);
+    }
+
+    .timeline-item h4 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+    }
+
+    .mock-screen {
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015)),
+        #0e0e0e;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .mock-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .mock-body {
+      padding: 24px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    .dashboard-panel {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .chart-bars {
+      display: grid;
+      align-items: end;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      height: 180px;
+      margin-top: 18px;
+    }
+
+    .bar {
+      border-radius: 14px 14px 4px 4px;
+      background: linear-gradient(180deg, var(--accent), rgba(214,255,63,0.18));
+      border: 1px solid rgba(214,255,63,0.22);
+      animation: rise 1.2s ease both;
+    }
+
+    .bar:nth-child(1) { height: 32%; }
+    .bar:nth-child(2) { height: 68%; }
+    .bar:nth-child(3) { height: 48%; }
+    .bar:nth-child(4) { height: 82%; }
+    .bar:nth-child(5) { height: 57%; }
+    .bar:nth-child(6) { height: 74%; }
+
+    @keyframes rise {
+      from { transform: scaleY(0.2); transform-origin: bottom; opacity: 0.3; }
+      to { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .list-item:last-child {
+      border-bottom: 0;
+    }
+
+    .kpi {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .debug-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .debug-item {
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .debug-item h4 {
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+
+    .debug-item p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .quote-box {
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .cta {
+      text-align: center;
+      padding: 100px 0 110px;
+    }
+
+    .cta-box {
+      max-width: 900px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at top, rgba(214,255,63,0.09), transparent 50%),
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      padding: 42px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .cta-box h2 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      margin-bottom: 16px;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto 24px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .section-head,
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px 0;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .hero {
+        padding-top: 38px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 11vw, 4rem);
+      }
+
+      .grid-3,
+      .grid-2,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .process-step {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .cta-box {
+        padding: 32px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="myportfolio.html" class="brand">Jayveersinh Vihol</a>
+      <nav class="nav-links">
+        <a href="myportfolio.html">Home</a>
+        <a href="#overview">Overview</a>
+        <a href="#categories">Leak Types</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#issues">Issues Faced</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="https://dc61g20ci9ox4.cloudfront.net/" target="_blank" rel="noopener noreferrer">Back to Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Shopify SaaS Case Study</div>
+          <h1>
+            Detect the revenue your store
+            <span class="muted-line">never realized.</span>
+          </h1>
+          <p>
+            Revenue Leak Detection System is a Shopify-focused intelligence platform designed to surface hidden losses from discounts, cancellations, chargebacks, abandoned checkout, shipping mismatch, inventory issues, and app spend. The current MVP includes discount-related leak detection and a working Shopify webhook export pipeline that sends order event data to AWS S3 for cloud-based storage and future processing.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#overview">Explore Case Study</a>
+            <a class="btn" href="https://dc61g20ci9ox4.cloudfront.net/" target="_blank" rel="noopener noreferrer">View Portfolio Project</a>
+            <a class="btn" href="https://dc61g20ci9ox4.cloudfront.net/#contact" target="_blank" rel="noopener noreferrer">Contact Me</a>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="num" data-target="10">0</div>
+              <div class="label">Leak categories mapped</div>
+            </div>
+            <div class="stat">
+              <div class="num" data-target="1">0</div>
+              <div class="label">MVP rule implemented</div>
+            </div>
+            <div class="stat">
+              <div class="num" data-target="2">0</div>
+              <div class="label">Webhook exports confirmed in S3</div>
+            </div>
+            <div class="stat">
+              <div class="num" data-target="4">0</div>
+              <div class="label">Major debugging issues resolved</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card reveal">
+          <div class="mini-label">Live project snapshot</div>
+          <div class="finding-stack">
+            <div class="finding">
+              <div class="top">
+                <strong>High Discount Detection</strong>
+                <span class="badge">MVP</span>
+              </div>
+              <p>Discount rule implemented to flag suspiciously high discount percentages in Shopify orders.</p>
+            </div>
+
+            <div class="finding">
+              <div class="top">
+                <strong>Webhook → AWS S3 Export</strong>
+                <span class="badge">Live</span>
+              </div>
+              <p>Order-related Shopify webhook events are successfully exported into S3 for external cloud storage.</p>
+            </div>
+
+            <div class="finding">
+              <div class="top">
+                <strong>Order Fulfillment Events</strong>
+                <span class="badge">Live</span>
+              </div>
+              <p>Webhook subscriptions were corrected so order creation and fulfillment-related events can be captured properly.</p>
+            </div>
+
+            <div class="finding">
+              <div class="top">
+                <strong>Shipping / Returns / App Costs</strong>
+                <span class="badge badge-roadmap">Roadmap</span>
+              </div>
+              <p>Additional leak modules are planned, but the portfolio presents the current system honestly as an MVP with real integration work completed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Revenue is only half the story.</h2>
+          <p>
+            Shopify merchants often track sales, but a lot less attention goes to revenue that leaks out through discounts, cancellations, refunds, operational cost mismatch, technical issues, and disconnected data. This project reframes store analytics around realized revenue, not just top-line activity.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card reveal">
+            <div class="card-number">01 — Problem</div>
+            <h3>Revenue loss is fragmented.</h3>
+            <p>
+              Discounts, returns, chargebacks, stockouts, and shipping losses are usually scattered across reports and tools instead of being surfaced in one clear system.
+            </p>
+          </div>
+
+          <div class="card reveal">
+            <div class="card-number">02 — Solution</div>
+            <h3>A single leak detection layer.</h3>
+            <p>
+              This platform groups multiple revenue-loss patterns into one product vision so merchants can identify where money is disappearing and prioritize action.
+            </p>
+          </div>
+
+          <div class="card reveal">
+            <div class="card-number">03 — Current MVP</div>
+            <h3>Discount detection + S3 export pipeline.</h3>
+            <p>
+              The current MVP detects discount-related revenue leakage and captures Shopify order webhook data into AWS S3, building a real cloud-based data pipeline for future processing and reporting.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="categories">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Ten ways a Shopify store can leak revenue.</h2>
+          <p>
+            This system is designed as a multi-module product, not just a single dashboard screen. The categories below define the full product vision and long-term roadmap.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card reveal"><div class="card-number">01</div><h3>High Discount Leakage</h3><p>Detect orders where aggressive or abnormal discounting erodes expected revenue.</p></div>
+          <div class="card reveal"><div class="card-number">02</div><h3>Order Cancellations & Returns</h3><p>Track post-purchase losses that reduce realized revenue after the order was initially booked.</p></div>
+          <div class="card reveal"><div class="card-number">03</div><h3>Chargebacks</h3><p>Surface losses from disputes, payment reversals, and fraud-related transactions.</p></div>
+          <div class="card reveal"><div class="card-number">04</div><h3>Abandoned Checkout</h3><p>Highlight missed revenue where customers reached checkout but did not complete the purchase.</p></div>
+          <div class="card reveal"><div class="card-number">05</div><h3>Store / Domain Issues</h3><p>Store outages or broken domain setups can silently reduce conversion and revenue.</p></div>
+          <div class="card reveal"><div class="card-number">06</div><h3>Traffic Without Revenue</h3><p>Visitors are arriving, but the store fails to convert them into sales.</p></div>
+          <div class="card reveal"><div class="card-number">07</div><h3>Staff Orders with Credit / Gift Cards</h3><p>Review internal order creation patterns involving store credit or high-percentage gift card usage.</p></div>
+          <div class="card reveal"><div class="card-number">08</div><h3>Shipping Cost Mismatch</h3><p>Compare what the customer paid for shipping versus what the merchant actually spent on the shipping label.</p></div>
+          <div class="card reveal"><div class="card-number">09</div><h3>Inventory Loss</h3><p>Out-of-stock products create missed revenue opportunities and conversion drop-off.</p></div>
+          <div class="card reveal"><div class="card-number">10</div><h3>High App Charges</h3><p>Identify recurring Shopify app costs that may not be producing meaningful store value.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>How the system works.</h2>
+          <p>
+            The architecture is intentionally simple and cloud-friendly: connect to Shopify, capture webhook events, export raw data to AWS S3, evaluate revenue-leak logic, and surface readable findings for merchants.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <div class="card-number">Architecture Flow</div>
+            <div class="process">
+              <div class="process-step">
+                <div class="step">Step 01</div>
+                <div>
+                  <h3>Shopify App Integration</h3>
+                  <p>The app connects to Shopify and receives order-related activity through app routes and webhook subscriptions.</p>
+                </div>
+              </div>
+              <div class="process-step">
+                <div class="step">Step 02</div>
+                <div>
+                  <h3>Webhook Data Export to AWS S3</h3>
+                  <p>Incoming Shopify order events are exported to Amazon S3 for durable cloud storage and future external processing.</p>
+                </div>
+              </div>
+              <div class="process-step">
+                <div class="step">Step 03</div>
+                <div>
+                  <h3>Revenue Leak Processing</h3>
+                  <p>The MVP evaluates order pricing and discount behavior to detect suspicious discount-related revenue leakage.</p>
+                </div>
+              </div>
+              <div class="process-step">
+                <div class="step">Step 04</div>
+                <div>
+                  <h3>Dashboard Findings</h3>
+                  <p>The merchant sees readable findings instead of manually piecing together revenue issues across disconnected reports.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mock-screen reveal">
+            <div class="mock-topbar">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div class="mock-body">
+              <div class="dashboard-grid">
+                <div class="dashboard-panel">
+                  <div class="mini-label">Leak impact trend</div>
+                  <h3 style="font-size:1.25rem; margin-bottom: 4px;">Potential revenue leakage</h3>
+                  <p style="color: var(--muted);">Illustrative dashboard concept</p>
+                  <div class="chart-bars">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                  </div>
+                </div>
+
+                <div class="dashboard-panel">
+                  <div class="mini-label">Current focus</div>
+                  <div class="list-item">
+                    <span>High discount leakage</span>
+                    <span class="kpi">MVP</span>
+                  </div>
+                  <div class="list-item">
+                    <span>Webhook export</span>
+                    <span class="kpi">Live</span>
+                  </div>
+                  <div class="list-item">
+                    <span>AWS S3 storage</span>
+                    <span class="kpi">Live</span>
+                  </div>
+                  <div class="list-item">
+                    <span>Future modules</span>
+                    <span class="kpi">Planned</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>What is built now vs. what comes next.</h2>
+          <p>
+            This project is presented honestly as a strong MVP with real Shopify and AWS integration already working, plus a clear roadmap for deeper revenue intelligence.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <div class="card-number">Implemented</div>
+            <h3>Discount leakage detection + S3 export pipeline</h3>
+            <ul>
+              <li>Analyzes Shopify order-level pricing data</li>
+              <li>Flags discount-related revenue leak scenarios</li>
+              <li>Displays findings in a dashboard</li>
+              <li>Exports Shopify order webhook data to AWS S3</li>
+              <li>Creates a cloud-ready data pipeline for future processing and third-party integrations</li>
+            </ul>
+          </div>
+
+          <div class="card reveal" id="roadmap">
+            <div class="card-number">Roadmap</div>
+            <div class="timeline">
+              <div class="timeline-item">
+                <h4>Shipping loss module</h4>
+                <p>Compare charged shipping fee versus actual shipping label cost.</p>
+              </div>
+              <div class="timeline-item">
+                <h4>Refunds, cancellations, and chargebacks</h4>
+                <p>Quantify post-purchase erosion of realized revenue.</p>
+              </div>
+              <div class="timeline-item">
+                <h4>Traffic and conversion leakage</h4>
+                <p>Show when visitors arrive but meaningful revenue does not follow.</p>
+              </div>
+              <div class="timeline-item">
+                <h4>Inventory and app-cost intelligence</h4>
+                <p>Detect missed sales from stock issues and recurring app costs with low value contribution.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Technical highlights.</h2>
+          <p>
+            This project is not just a UI concept. It includes embedded Shopify app work, real webhook handling, AWS S3 export, and debugging through actual integration issues.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card reveal">
+            <div class="card-number">Platform</div>
+            <h3>Shopify embedded app foundation</h3>
+            <p>Built as a Shopify app with backend routes, admin authentication flow, and dashboard-oriented product thinking.</p>
+          </div>
+          <div class="card reveal">
+            <div class="card-number">Cloud</div>
+            <h3>AWS S3 export pipeline</h3>
+            <p>Webhook payloads are exported into S3 so store activity can be stored externally and used later for processing, analysis, or integrations.</p>
+          </div>
+          <div class="card reveal">
+            <div class="card-number">Product</div>
+            <h3>Revenue intelligence direction</h3>
+            <p>The project is designed around business value: turning raw commerce events into actionable revenue-loss signals.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="issues">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Issues faced and troubleshooting done.</h2>
+          <p>
+            One of the strongest parts of this project was the debugging journey. The finished MVP came from working through real integration problems across Shopify routes, webhook subscriptions, TypeScript imports, app configuration, and AWS export behavior.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <div class="card-number">Issues Faced</div>
+            <div class="debug-list">
+              <div class="debug-item">
+                <h4>1. Route and file naming issues</h4>
+                <p>
+                  During development, route and model imports caused TypeScript errors because of file-name casing mismatches. One import referenced <strong>leakFinding.server</strong> while the file was actually named <strong>LeakFinding.server</strong>.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>2. Dashboard initially showed zero findings</h4>
+                <p>
+                  Even after creating real test orders with different discount values, the dashboard initially showed no findings. That created uncertainty around order access, Admin API connectivity, and logic correctness.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>3. Webhook subscriptions were incomplete</h4>
+                <p>
+                  In Shopify app setup, the developer dashboard initially showed only limited webhook subscriptions. Order creation was present, but fulfillment-related subscriptions were missing until the webhook configuration was corrected and redeployed.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>4. Wrong webhook route path</h4>
+                <p>
+                  A webhook URI path issue prevented correct handling. The path needed to include the proper application route pattern instead of the earlier incorrect webhook path configuration.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>5. S3 export uncertainty</h4>
+                <p>
+                  After creating orders from the online store, the exported data did not initially appear in S3, which required checking whether the webhook was firing, whether the subscription existed, and whether the handler route matched the config.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>6. Portfolio-related 404 and deployment issues</h4>
+                <p>
+                  While documenting the project publicly, the portfolio site also had deployment friction, including broken case-study routing and missing page assets, which required fixing file placement and hosted path consistency.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="card-number">Troubleshooting Done</div>
+            <div class="debug-list">
+              <div class="debug-item">
+                <h4>Consistent file casing and imports</h4>
+                <p>
+                  The model file naming and imports were corrected so TypeScript could resolve the proper server module without duplicate-file casing conflicts.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>Tested with real Shopify orders</h4>
+                <p>
+                  Real orders were created using multiple discount scenarios such as 10%, 30%, and 50% to verify that the logic was using actual store data instead of mock assumptions.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>Reviewed Shopify app configuration</h4>
+                <p>
+                  The app configuration and webhook registration were checked and updated so order-related subscriptions were properly registered after deployment.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>Corrected webhook endpoint routing</h4>
+                <p>
+                  The webhook URI path was fixed to the correct application route structure so Shopify events could hit the intended backend handler.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>Verified new entries in AWS S3</h4>
+                <p>
+                  After correction and redeployment, new order-related entries were successfully confirmed in S3, proving the webhook export pipeline was functioning.
+                </p>
+              </div>
+              <div class="debug-item">
+                <h4>Improved credibility through honest scope</h4>
+                <p>
+                  Instead of presenting the system as fully complete, the project was repositioned accurately as a real MVP with one working leak rule and a functioning Shopify-to-S3 integration pipeline.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal" style="margin-top:20px;">
+          <div class="card-number">Debugging Outcome</div>
+          <div class="quote-box">
+            The value of this project is not only the final UI. It is the full journey of getting Shopify data flowing correctly, fixing configuration mistakes, validating real order behavior, and turning a business idea into a working product foundation.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Why recruiters should care.</h2>
+          <p>
+            This project demonstrates full-stack product thinking across Shopify app development, webhook integration, AWS S3 data export, backend logic, dashboard presentation, and debugging under ambiguity. It shows the ability to turn raw commerce events into a structured system for business problem solving.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card reveal">
+            <div class="card-number">Engineering</div>
+            <h3>Full-stack product thinking</h3>
+            <p>Combines Shopify app integration, backend logic, cloud export, and frontend presentation in one cohesive workflow.</p>
+          </div>
+          <div class="card reveal">
+            <div class="card-number">Business</div>
+            <h3>Solves a measurable problem</h3>
+            <p>This project is tied directly to margin, realized revenue, and operational efficiency rather than being just a visual dashboard concept.</p>
+          </div>
+          <div class="card reveal">
+            <div class="card-number">Execution</div>
+            <h3>Built through real troubleshooting</h3>
+            <p>The implementation required solving actual route, config, webhook, TypeScript, and cloud export issues instead of following a tutorial-only path.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-box reveal">
+          <div class="eyebrow" style="justify-content:center;">Case Study Summary</div>
+          <h2>A revenue intelligence platform for Shopify.</h2>
+          <p>
+            Built to help merchants find hidden losses, validate discount behavior, and create a foundation for broader revenue leak detection using Shopify events and AWS cloud storage.
+          </p>
+          <div class="hero-actions" style="justify-content:center; margin-bottom:0;">
+            <a class="btn btn-primary" href="https://dc61g20ci9ox4.cloudfront.net/#contact" target="_blank" rel="noopener noreferrer">Contact Me</a>
+            <a class="btn" href="https://dc61g20ci9ox4.cloudfront.net/" target="_blank" rel="noopener noreferrer">Back to Projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © Jayveersinh Vihol. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.14 });
+
+    reveals.forEach((el) => observer.observe(el));
+
+    const counters = document.querySelectorAll('[data-target]');
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        const duration = 1300;
+        const start = performance.now();
+
+        function animate(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const value = Math.floor(progress * target);
+          el.textContent = value;
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            el.textContent = target;
+          }
+        }
+
+        requestAnimationFrame(animate);
+        counterObserver.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+
+    counters.forEach((counter) => counterObserver.observe(counter));
+  </script>
+</body>
+</html>
