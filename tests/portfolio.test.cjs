@@ -92,7 +92,3 @@ test("Cloudflare Turnstile is configured", () => {
   assert.match(html, /data-sitekey="[^"]+"/);
   assert.match(html, /data-action="contact"/);
 });
-// Temporary CI failure simulation
-test("CI failure simulation", () => {
-  assert.equal(2 + 2, 5);
-});
