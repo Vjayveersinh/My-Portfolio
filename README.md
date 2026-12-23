@@ -1,138 +1,319 @@
+# Secure Serverless Portfolio on AWS
 
-# 🌐 AWS Static Portfolio Website – S3 + CloudFront Deployment
+A cloud-native portfolio website featuring private S3 storage,
+CloudFront content delivery, a serverless contact API, bot protection,
+encrypted secret management and operational monitoring.
 
-## 🚀 Live Demo
+## Live Website
 
-- **CloudFront URL:** https://dc61g20ci9ox4.cloudfront.net/ 
-- **S3 Website Endpoint:** http://jayveersinh-portfolio-2026.s3-website.ca-central-1.amazonaws.com  
+[View Portfolio](https://dc61g20ci9ox4.cloudfront.net/)
 
----
+## Project Overview
 
-## 📌 Project Overview
+I initially built this project as a static website hosted on Amazon S3
+and distributed through Amazon CloudFront.
 
-This project demonstrates how to host a secure, globally distributed static website using **Amazon S3** and **Amazon CloudFront**.
+I subsequently expanded the architecture to implement a serverless
+backend, strengthen infrastructure security, protect the contact
+form against automated abuse and improve operational visibility.
 
-The goal of this project was to:
+The project provided hands-on experience with cloud architecture,
+application security, API integration and production troubleshooting.
 
-- Deploy a static HTML/CSS portfolio website
-- Configure CloudFront for global content delivery
-- Resolve real-world HTTPS and caching issues
-- Understand TTL and cache invalidation behavior
+## Technology Stack
 
-This simulates a production-ready static website deployment architecture.
+| Service | Purpose |
+|---|---|
+| Amazon S3 | Private website storage |
+| Amazon CloudFront | Content delivery and HTTPS |
+| Origin Access Control | Restricted S3 origin access |
+| Amazon API Gateway | HTTP API management |
+| AWS Lambda | Serverless backend processing |
+| Amazon DynamoDB | Contact submission storage |
+| AWS IAM | Least-privilege access management |
+| AWS Systems Manager | Encrypted secret storage |
+| AWS KMS | Secret encryption |
+| Amazon CloudWatch | Logging and monitoring |
+| AWS Budgets | Cost monitoring |
+| Cloudflare Turnstile | Bot protection |
+| Python and Boto3 | Backend development |
+| HTML, CSS and JavaScript | Frontend development |
 
----
+## Architecture
 
-## 🏗️ Architecture
-## Architecture Diagram
-![AWS Portfolio Architecture](architecture.png)
+```mermaid
+flowchart TD
+    A[Website Visitor] -->|HTTPS| B[Amazon CloudFront]
+    B -->|OAC| C[Private S3 Bucket]
 
-## Architecture Flow
+    A --> D[Contact Form]
+    D --> E[Cloudflare Turnstile]
+    E -->|Verification Token| D
 
-1. A user sends an **HTTPS request** to access the portfolio website.
-2. The request is routed through **Amazon CloudFront (CDN)**.
-3. CloudFront retrieves the static website content from the **Amazon S3 bucket**.
-4. Website assets such as **HTML, CSS, JavaScript, and images** are cached at CloudFront edge locations to improve performance and reduce latency.
-5. The portfolio website loads in the user's browser, including the **frontend contact form**.
-6. When a user submits the contact form, a **POST request** is sent to **Amazon API Gateway**.
-7. API Gateway invokes an **AWS Lambda function** to process the form submission.
-8. The Lambda function uses an **IAM role** with the required permissions to write the submission data into **Amazon DynamoDB**.
-9. Logs are recorded in **Amazon CloudWatch Logs** for monitoring and troubleshooting. 
+    D -->|HTTPS POST| F[API Gateway]
+    F --> G[AWS Lambda]
 
----
+    G --> H[SSM Parameter Store]
+    H --> I[AWS KMS]
 
-## 🛠️ AWS Services Used
+    G -->|Token Verification| J[Cloudflare Siteverify]
+    G -->|Validated Submission| K[DynamoDB]
 
-- **Amazon S3** – Static website hosting  
-- **Amazon CloudFront** – Content Delivery Network (CDN)  
-- **IAM** – Access management  
-- **Route 53** (Future improvement)  
-- **AWS Certificate Manager (ACM)** (Future improvement)  
+    G --> L[CloudWatch Logs]
+    F --> M[CloudWatch Metrics]
 
----
+    N[AWS IAM] -.-> G
+```
 
-## ⚙️ S3 Configuration
+## Infrastructure Security
 
-- Enabled static website hosting  
-- Configured index document: `myportfolio.html`  
-- Applied bucket policy for public read access  
+### Private S3 Origin
 
----
+Migrated from a publicly accessible S3 website endpoint to
+a private S3 origin protected by CloudFront Origin Access Control.
 
-## ⚙️ CloudFront Configuration
+- Enabled S3 Block Public Access.
+- Removed anonymous public-read permissions.
+- Restricted bucket access to the authorized CloudFront distribution.
+- Configured CloudFront to use the S3 REST endpoint.
+- Verified anonymous direct S3 access returns HTTP 403.
+- Verified CloudFront continues serving the website successfully.
 
-- Origin domain: **S3 website endpoint (HTTP only)**  
-- Viewer Protocol Policy: Redirect HTTP to HTTPS  
-- Default Root Object: `myportfolio.html`  
-- Configured cache behavior with optimized TTL  
+### HTTPS and Security Headers
 
----
+Configured HTTP-to-HTTPS redirection and applied CloudFront's
+managed security headers policy.
 
-## 🧠 Real-World Issue Solved
+Implemented headers include:
 
-### ❌ Problem: 504 Gateway Timeout
+- Strict-Transport-Security
+- X-Content-Type-Options
+- X-Frame-Options
+- Referrer-Policy
 
-Initially, CloudFront origin protocol policy was set to:
+### IAM Least Privilege
 
-However, **S3 static website endpoints do NOT support HTTPS**.
+Reduced Lambda execution permissions to the operations required
+for application functionality.
 
-### ✅ Solution
+- DynamoDB write permissions.
+- Parameter Store secret retrieval.
+- CloudWatch logging permissions.
 
-Changed the origin protocol policy to:
+## Serverless Contact Form
 
+The contact form uses an API Gateway HTTP API integrated with
+a Python Lambda function.
 
-This resolved the 504 Gateway Timeout error immediately.
+### Request Processing
 
----
+1. The visitor completes the contact form.
+2. Cloudflare Turnstile generates a verification token.
+3. JavaScript submits the request to API Gateway.
+4. Lambda validates the request and input fields.
+5. Lambda retrieves the encrypted Turnstile secret.
+6. Cloudflare verifies the submitted token.
+7. Lambda validates the expected hostname and action.
+8. Verified submissions are stored in DynamoDB.
+9. The API returns a JSON response.
 
-## 🔄 Cache & Invalidation Learning
+## Application Security Controls
 
-After updating files in S3, changes were not reflecting immediately due to CloudFront caching.
+| Control | Implementation |
+|---|---|
+| Request size | Maximum 16 KB |
+| Name validation | 2–80 characters |
+| Email validation | Maximum 120 characters |
+| Message validation | 10–2,000 characters |
+| Unexpected fields | Rejected |
+| Invalid JSON | Rejected |
+| Honeypot protection | Enabled |
+| Server-side bot verification | Enabled |
+| API throttling | 1 request per second |
+| Burst limit | 5 requests |
+| CORS | Restricted to portfolio origin |
+| Duplicate submission prevention | Enabled |
+| Secret encryption | AWS KMS |
+| Unique submission identifiers | UUID |
+| Submission timestamps | UTC |
 
-### Why?
+## Secret Management
 
-CloudFront caches content based on **TTL (Time To Live)**.
+Cloudflare Turnstile credentials are managed using AWS Systems
+Manager Parameter Store.
 
-### Solution
+The secret is stored as a SecureString encrypted with an
+AWS-managed KMS key.
 
-Created a CloudFront invalidation:
+Lambda retrieves the secret at runtime using Boto3 and
+restricted IAM permissions.
 
+Secret values are excluded from frontend source code,
+application logs and DynamoDB submission records.
 
-This forced CloudFront to fetch updated files from S3.
+## Monitoring and Observability
 
-### Key Learning
+### AWS Lambda
 
-- TTL controls how long content remains cached  
-- Invalidation forces immediate refresh  
-- Asset versioning is a better long-term solution than frequent invalidations  
+- Invocations
+- Execution duration
+- Error count
+- Success rate
+- Throttled requests
+- Concurrent executions
 
----
+### API Gateway
 
-## 🔮 Future Improvements
+- Request count
+- Average latency
+- HTTP 4XX errors
+- HTTP 5XX errors
 
-- Add custom domain using Route 53  
-- Enable SSL certificate via AWS Certificate Manager  
-- Implement CI/CD pipeline using GitHub Actions  
-- Add backend contact form using AWS Lambda + API Gateway  
-- Secure S3 using Origin Access Control (OAC) instead of public bucket access  
+### Application Logging
 
----
+Implemented diagnostic logging for:
 
-## 🎯 Key Takeaways
+- Cloudflare verification errors.
+- HTTP response status codes.
+- Lambda request identifiers.
+- DynamoDB write failures.
+- Successful contact submissions.
 
-- Gained hands-on experience with CloudFront origin behavior  
-- Understood HTTPS limitations of S3 website endpoints  
-- Learned caching mechanisms and TTL behavior  
-- Built a production-style static deployment architecture  
+Application logging avoids recording contact message contents,
+secret keys and verification tokens.
 
----
+## Real-World Troubleshooting
 
-## 👨‍💻 Author
+### Incident 1 — Contact Form Returning HTTP 503
 
-**Jayveersinh Vihol**  
-AWS Cloud Practitioner  
-Aspiring Cloud Engineer  
+#### Impact
 
-- GitHub: https://github.com/Vjayveersinh  
-- LinkedIn: https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/ 
+Legitimate contact form submissions failed following the
+Cloudflare Turnstile integration.
 
+#### Investigation
+
+- Inspected API requests using Chrome DevTools.
+- Confirmed client-side token generation.
+- Verified the outgoing request payload.
+- Reviewed Lambda execution metrics.
+- Investigated CloudWatch logs.
+- Enhanced backend diagnostic logging.
+
+#### Root Cause
+
+Cloudflare returned HTTP 400 with an invalid-input-secret error.
+
+The encrypted Parameter Store value contained additional
+descriptive text alongside the secret key.
+
+#### Resolution
+
+Corrected the stored secret value and repeated end-to-end
+testing without redeploying Lambda.
+
+#### Outcome
+
+Contact form functionality was restored and successful
+DynamoDB persistence was verified.
+
+### Incident 2 — API Failure Despite Successful Lambda Execution
+
+#### Investigation
+
+Lambda monitoring reported successful executions while users
+received HTTP 503 responses.
+
+#### Root Cause
+
+The Lambda function handled verification exceptions internally
+and returned controlled HTTP error responses.
+
+#### Learning
+
+Application-level HTTP errors and Lambda execution errors
+must be monitored independently.
+
+### Incident 3 — Missing Verification Token
+
+#### Investigation
+
+An API request returned HTTP 403 because the verification
+token was missing from the request payload.
+
+#### Resolution
+
+Inspected the loaded JavaScript, refreshed cached resources,
+verified token generation and confirmed the updated request
+payload contained the verification token.
+
+## Security Testing
+
+| Test | Result |
+|---|---|
+| CloudFront website access | Passed |
+| Direct anonymous S3 access blocked | Passed |
+| HTTPS website access | Passed |
+| Security header inspection | Passed |
+| Encrypted secret retrieval | Passed |
+| Turnstile widget rendering | Passed |
+| Verification token generation | Passed |
+| Server-side verification | Passed |
+| Valid contact submission | Passed |
+| DynamoDB record creation | Passed |
+| Missing-token rejection | Passed |
+
+## Cost Management
+
+- Serverless architecture with usage-based pricing.
+- CloudFront caching to reduce unnecessary origin requests.
+- AWS Budgets for cost monitoring.
+- Actual and forecasted spending alerts.
+- API throttling to help limit excessive requests.
+
+## CI/CD Implementation
+
+Currently implementing a GitHub Actions pipeline with:
+
+- Feature branch development.
+- Pull request validation.
+- Automated JavaScript testing.
+- AWS authentication using OpenID Connect.
+- Least-privilege deployment permissions.
+- Automated S3 deployment.
+- CloudFront cache invalidation.
+- Post-deployment verification.
+
+## Future Improvements
+
+- Infrastructure as Code using Terraform.
+- Automated CloudWatch alarms.
+- Content Security Policy enforcement.
+- Custom domain and AWS Certificate Manager.
+- Automated security regression testing.
+- DynamoDB data retention using TTL.
+- Deployment rollback procedures.
+
+## Key Skills Demonstrated
+
+- AWS cloud architecture
+- Serverless application development
+- Cloud infrastructure security
+- Identity and access management
+- API development and integration
+- Secret management
+- Incident investigation
+- Root cause analysis
+- Monitoring and observability
+- Git version control
+- Cost optimization
+
+## Author
+
+**Jayveersinh Vihol**
+
+Application Support | Cloud Engineering | AWS | E-commerce
+
+- [Portfolio](https://dc61g20ci9ox4.cloudfront.net/)
+- [LinkedIn](https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/)
+- [GitHub](https://github.com/Vjayveersinh)
