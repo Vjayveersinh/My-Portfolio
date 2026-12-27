@@ -1,4 +1,4 @@
-name: Portfolio CI
+name: Portfolio CI/CD
 
 on:
   push:
@@ -16,10 +16,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: portfolio-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: portfolio-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+
+  # ==========================================
+  # JOB 1 - CONTINUOUS INTEGRATION
+  # ==========================================
+
   validate:
     name: Validate Portfolio Website
 
@@ -50,3 +55,128 @@ jobs:
 
       - name: Confirm successful validation
         run: echo "All portfolio validation checks passed."
+
+  # ==========================================
+  # JOB 2 - CONTINUOUS DEPLOYMENT
+  # ==========================================
+
+  deploy:
+    name: Deploy Portfolio to AWS
+
+    needs: validate
+
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      WEBSITE_URL: https://dc61g20ci9ox4.cloudfront.net
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Validate deployment configuration
+        run: |
+          : "${S3_BUCKET:?Missing S3 bucket}"
+          : "${DISTRIBUTION_ID:?Missing distribution ID}"
+          : "${AWS_REGION:?Missing AWS region}"
+
+      - name: Authenticate with AWS using OIDC
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: PortfolioDeployment-${{ github.run_id }}
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Upload website files to S3
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for file in revenue-leak.png style.css script.js revenue-leak.html myportfolio.html
+          do
+            echo "Uploading $file"
+
+            aws s3 cp "$file" "s3://$S3_BUCKET/$file" \
+              --cache-control "max-age=0,s-maxage=86400,must-revalidate" \
+              --only-show-errors
+          done
+
+      - name: Invalidate CloudFront cache
+        id: invalidate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/" \
+                    "/myportfolio.html" \
+                    "/script.js" \
+                    "/style.css" \
+                    "/revenue-leak.html" \
+                    "/revenue-leak.png" \
+            --query "Invalidation.Id" \
+            --output text)
+
+          echo "Invalidation created: $INVALIDATION_ID"
+
+          echo "invalidation_id=$INVALIDATION_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for CloudFront invalidation
+        env:
+          INVALIDATION_ID: ${{ steps.invalidate.outputs.invalidation_id }}
+        run: |
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --id "$INVALIDATION_ID"
+
+      - name: Verify deployed website
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for file in myportfolio.html script.js style.css revenue-leak.html revenue-leak.png
+          do
+            echo "Verifying $file"
+
+            curl --fail --silent --show-error \
+              --retry 2 \
+              --max-time 20 \
+              "$WEBSITE_URL/$file" \
+              --output "$RUNNER_TEMP/live-file"
+
+            cmp "$file" "$RUNNER_TEMP/live-file"
+          done
+
+          curl --fail --silent --show-error \
+            --retry 2 \
+            --max-time 20 \
+            "$WEBSITE_URL/" \
+            --output "$RUNNER_TEMP/homepage"
+
+          cmp myportfolio.html "$RUNNER_TEMP/homepage"
+
+      - name: Deployment successful
+        run: |
+          echo "Portfolio deployment completed successfully."
+          echo "Website files verified."
+          echo "CloudFront invalidation completed."
