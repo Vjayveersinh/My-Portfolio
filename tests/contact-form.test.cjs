@@ -4,15 +4,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-// Load actual portfolio JavaScript
 const script = fs.readFileSync(
   path.resolve(__dirname, "../script.js"),
   "utf8"
 );
 
-// Create simulated browser environment
-function createTestEnvironment(token, status = 200) {
+function createTestEnvironment(token, status = 200, protocol = "https:") {
   const calls = [];
+  const scripts = [];
 
   let submit;
   let resets = 0;
@@ -45,12 +44,15 @@ function createTestEnvironment(token, status = 200) {
     }
   };
 
-  // Simulated form fields
+  const home = { querySelector: () => ({ textContent: "Jayveersinh Vihol" }) };
   const elements = {
+    year: {},
+    home: { closest: () => null },
+    result: {},
     "contact-form": form,
-    "form-status": {},
+    "form-status": { textContent: "" },
     "submit-btn": {
-      disabled: false
+      disabled: true
     },
     name: {
       value: "QA User"
@@ -66,15 +68,23 @@ function createTestEnvironment(token, status = 200) {
     }
   };
 
-  // Execute the real frontend script with mocked services
+  for (const id of ["btnNormalVisit", "btnDirectS3", "simulateBtn", "errBtn200", "errBtn403", "errBtn429", "errBtn504"]) {
+    elements[id] = { addEventListener() {} };
+  }
+
   vm.runInNewContext(script, {
+    location: { protocol, hash: "" },
+    matchMedia: () => ({ matches: false }),
     document: {
-      querySelector: () => null,
-      querySelectorAll: () => [],
+      head: { append: (element) => scripts.push(element) },
+      createElement: (tagName) => ({ tagName }),
+      querySelector: (selector) => selector === "#discount" ? { value: "40" } : null,
+      querySelectorAll: (selector) => selector === "main" ? [home] : [],
       getElementById: (id) => elements[id]
     },
 
     window: {
+      addEventListener() {},
       turnstile: {
         reset() {
           tokenField.value = "";
@@ -86,7 +96,6 @@ function createTestEnvironment(token, status = 200) {
     setTimeout,
     clearTimeout,
 
-    // Simulate API Gateway responses
     fetch: async (url, options) => {
       calls.push({
         url,
@@ -106,6 +115,7 @@ function createTestEnvironment(token, status = 200) {
 
   return {
     calls,
+    scripts,
     elements,
     tokenField,
     resets: () => resets,
@@ -116,8 +126,26 @@ function createTestEnvironment(token, status = 200) {
   };
 }
 
+test("HTTPS loads Turnstile without showing a contact notice", () => {
+  const env = createTestEnvironment("");
+  assert.equal(env.elements["form-status"].textContent, "");
+  assert.equal(env.elements["submit-btn"].disabled, false);
+  assert.ok(env.scripts.some((element) =>
+    element.tagName === "script" &&
+    element.src === "https://challenges.cloudflare.com/turnstile/v0/api.js"
+  ));
+});
 
-// TEST 1 - Missing Turnstile token
+test("Offline and HTTP previews direct visitors to email", () => {
+  for (const protocol of ["file:", "http:"]) {
+    const env = createTestEnvironment("", 200, protocol);
+    assert.equal(env.elements["submit-btn"].disabled, true);
+    assert.match(env.elements["form-status"].textContent, /email/i);
+    assert.doesNotMatch(env.elements["form-status"].textContent, /https/i);
+    assert.equal(env.scripts.length, 0);
+  }
+});
+
 test("Missing token prevents submission", async () => {
   const env = createTestEnvironment("");
 
@@ -131,8 +159,6 @@ test("Missing token prevents submission", async () => {
   );
 });
 
-
-// TEST 2 - Honeypot spam protection
 test("Honeypot prevents spam submission", async () => {
   const env = createTestEnvironment("mock-token");
 
@@ -143,8 +169,6 @@ test("Honeypot prevents spam submission", async () => {
   assert.equal(env.calls.length, 0);
 });
 
-
-// TEST 3 - Valid submission
 test("Valid submission sends correct payload", async () => {
   const env = createTestEnvironment("mock-token");
 
@@ -169,8 +193,6 @@ test("Valid submission sends correct payload", async () => {
   );
 });
 
-
-// TEST 4 - Duplicate submission prevention
 test("Duplicate submission is prevented", async () => {
   const env = createTestEnvironment("mock-token");
 
@@ -182,8 +204,6 @@ test("Duplicate submission is prevented", async () => {
   assert.equal(env.calls.length, 1);
 });
 
-
-// TEST 5 - HTTP 403
 test("HTTP 403 displays verification error", async () => {
   const env = createTestEnvironment("mock-token", 403);
 
@@ -199,8 +219,6 @@ test("HTTP 403 displays verification error", async () => {
   assert.equal(env.tokenField.value, "");
 });
 
-
-// TEST 6 - HTTP 429
 test("HTTP 429 displays rate limit error", async () => {
   const env = createTestEnvironment("mock-token", 429);
 
@@ -216,8 +234,6 @@ test("HTTP 429 displays rate limit error", async () => {
   assert.equal(env.tokenField.value, "");
 });
 
-
-// TEST 7 - HTTP 503
 test("HTTP 503 preserves user message", async () => {
   const env = createTestEnvironment("mock-token", 503);
 

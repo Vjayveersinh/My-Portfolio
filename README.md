@@ -312,7 +312,7 @@ Currently implementing a GitHub Actions pipeline with:
 
 **Jayveersinh Vihol**
 
-Application Support | Cloud Engineering | AWS | E-commerce
+**Shopify Engineer | AWS Cloud & DevOps**
 
 - [Portfolio](https://dc61g20ci9ox4.cloudfront.net/)
 - [LinkedIn](https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/)
