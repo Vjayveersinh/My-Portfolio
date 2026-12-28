@@ -1,480 +1,1553 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Browser title and search description. The route() function in script.js also sets -->
+    <!-- the tab title after loading. -->
+    <title>Jayveersinh Vihol | Shopify Engineer | AWS Cloud &amp; DevOps</title>
+    <meta
+      name="description"
+      content="Jayveersinh Vihol, Toronto-based Shopify Engineer | AWS Cloud &amp; DevOps. 5+ years of fixing what breaks. Today I keep five Shopify Plus stores running across the US and Globally, and build secure, automated systems on AWS."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" focusable="false">
+      <symbol id="icon-linkedin" viewBox="0 0 24 24">
+        <rect x="1" y="1" width="22" height="22" rx="2" fill="#0a66c2" />
+        <circle cx="6.1" cy="6.2" r="1.85" fill="white" />
+        <path fill="white" d="M4.5 9.3h3.2v10.2H4.5zM10 9.3h3v1.4c.7-1.1 1.8-1.7 3.3-1.7 3 0 3.7 1.9 3.7 4.7v5.8h-3.2V14c0-1.3-.2-2.3-1.6-2.3-1.6 0-2 1.1-2 2.6v5.2H10z" />
+      </symbol>
+      <symbol id="icon-github" viewBox="0 0 24 24">
+        <path
+          fill="#1f2328"
+          d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.75.41-1.27.74-1.56-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08.74.81 1.19 1.84 1.19 3.11 0 4.46-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+    </svg>
+    <div class="backdrop" id="backdrop" aria-hidden="true">
+      <svg class="circuit cloud-side" viewBox="0 0 400 1200" focusable="false">
+        <defs>
+          <path id="signal-path" pathLength="1000" d="M-10 68H121Q141 68 141 88T161 108H281
+            Q303 108 303 130V141Q303 163 281 163H64Q42 163 42 185V274Q42 296 64 296H163
+            Q185 296 185 318V337Q185 359 163 359H97Q75 359 75 381V489Q75 511 97 511H182
+            Q204 511 204 533V608Q204 630 182 630H63Q41 630 41 652V795Q41 817 63 817H136
+            Q158 817 158 839V925Q158 947 136 947H94Q72 947 72 969V1210" />
+          <g id="wiring" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#signal-path" stroke-width="1.5" opacity=".38" />
+            <path d="M75 68V23M234 108V18M303 130H392M42 237H0M185 330H242L282 290H365
+              M75 447H24L0 423M204 555H254L290 519H350M41 751H0M158 860H239L282 903H340"
+              stroke-dasharray="3 6" opacity=".55" />
+            <g fill="#fffdf4" stroke-width="2">
+              <circle cx="141" cy="88" r="4" /><circle cx="303" cy="130" r="4" />
+              <circle cx="42" cy="237" r="4" /><circle cx="185" cy="330" r="4" />
+              <circle cx="204" cy="555" r="4" />
+              <circle cx="41" cy="751" r="4" /><circle cx="158" cy="860" r="4" />
+            </g>
+            <path d="M113 126h10m-5-5v10M310 52h14m-7-7v14M296 236h12m-6-6v12
+              M31 385h10m-5-5v10M142 584h12m-6-6v12M234 711h14m-7-7v14" stroke-width="2" />
+          </g>
+          <g id="code-mark" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-12-10-23 0l11 10M12-10 23 0 12 10M5-15-5 15" />
+          </g>
+          <g id="parcel" fill="#ffedce" stroke="#b57a32" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M0-26 25-13V14L0 27-25 14V-13ZM-25-13 0 0 25-13M0 0V27" />
+            <path d="M-13-19 12-6V6" fill="none" />
+          </g>
+        </defs>
+        <use href="#wiring" />
+        <use href="#signal-path" class="signal" />
+        <g transform="translate(75 68)">
+          <circle r="35" fill="#f5f9fa" stroke="currentColor" stroke-opacity=".45" />
+          <use href="#code-mark" />
+        </g>
+        <g class="drift">
+          <path d="M192 137a29 29 0 0 1-1-58 39 39 0 0 1 74 8 25 25 0 0 1 2 50Z"
+            fill="#fffdf6" stroke="#688fa0" stroke-width="2" />
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M199 92q16-6 15 5v10m0-9q-17-4-15 6 3 7 15-1m5-12 5 16 5-14 5 14 5-16
+              m18 1q-13-4-13 3c0 5 13 3 13 8q0 7-14 3" stroke="#263b51" stroke-width="3" />
+            <path d="M197 114q30 21 62 0m-8-1 9-1-3 8" stroke="#e98b18" stroke-width="3" />
+          </g>
+        </g>
+        <g class="stream" transform="translate(70 204)">
+          <text>$ npm run build</text>
+          <text>✓ build passed</text>
+          <text>↑ uploading to S3</text>
+          <text>✓ deploy complete</text>
+        </g>
+        <g transform="translate(75 451)">
+          <rect x="-27" y="-27" width="54" height="54" rx="14" fill="#ffe5c4" stroke="#d58a39" />
+          <path d="M-12-16h12l12 29h6M-12 16-1-7" fill="none" stroke="#c8721f" stroke-width="5" />
+        </g>
+        <g class="stream events" transform="translate(65 687)">
+          <text>GET /products</text>
+          <text>200 OK · 42 ms</text>
+          <text>cache: HIT</text>
+          <text>✓ response sent</text>
+        </g>
+        <g transform="translate(158 890)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="-28" y="-22" width="56" height="44" rx="9" fill="#f5f9fa" />
+          <path d="M-15-8-6 0-15 8M1 8H15" fill="none" stroke-linecap="round" />
+        </g>
+      </svg>
+      <svg class="circuit shop-side" viewBox="0 0 400 1200" focusable="false">
+        <use href="#wiring" transform="translate(400 0) scale(-1 1)" />
+        <use href="#signal-path" class="signal" transform="translate(400 0) scale(-1 1)" />
+        <g transform="translate(325 68)" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle r="35" fill="#f5fcf2" stroke-opacity=".45" stroke-width="1" />
+          <path d="M-21-15h7l6 23h21M-12-9h31l-5 13H-9" />
+          <path d="M-6 15h0m18 0h0" stroke-width="6" />
+        </g>
+        <g class="drift">
+          <path d="M145 81c0-32 30-41 30-7m-20 6c0-32 29-34 29-9" fill="none" stroke="#689635" stroke-width="4" />
+          <path d="M139 80 185 66 200 80 210 139 130 128Z" fill="#8ebc47" />
+          <path d="M185 66 193 73 201 74 210 139 185 134Z" fill="#538331" />
+          <path d="M175 85q-9-4-18 1c-11 6-11 18-1 24 9 6 2 12-9 4l-3 9c22 14 35-11 19-21-10-6-2-12 9-8Z" fill="#fff" />
+        </g>
+        <g class="stream" transform="translate(143 204)">
+          <text>{{ product.title }}</text>
+          <text>POST /cart/add.js</text>
+          <text>✓ cart updated</text>
+          <text>✓ order created</text>
+        </g>
+        <use href="#parcel" x="325" y="451" />
+        <g class="stream events" transform="translate(206 687)">
+          <text>orders/create</text>
+          <text>→ webhook</text>
+          <text>200 OK</text>
+          <text>✓ stock synced</text>
+        </g>
+        <g transform="translate(242 890) rotate(32)" stroke="currentColor" stroke-width="2.5" fill="#f5fcf2">
+          <path d="M0-30 20-12V22Q20 26 16 26H-16Q-20 26-20 22V-12Z" stroke-linejoin="round" />
+          <circle cy="-13" r="3" />
+          <path d="M-8 5H8M-8 13H4" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+    <button id="motion" type="button" aria-label="Pause background animation" hidden>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
+        <path class="pause" d="M4 3h3v12H4zM11 3h3v12h-3z" />
+        <path class="play" d="M4 2 16 9 4 16Z" />
+      </svg>
+    </button>
+    <header id="home">
+      <a class="brand" href="#home" aria-label="VJ — Jayveersinh Vihol, home">
+        <svg viewBox="0 0 64 56" width="64" height="56" aria-hidden="true" focusable="false">
+          <title>VJ</title>
+          <path fill="currentColor" d="M21 0H55Q64 0 64 9V35Q64 56 43 56H9Q0 56 0 47V21Q0 0 21 0Z" />
+          <path fill="#fffdf1" d="M9 13h7.6l3.6 19.4L31.3 13h8L22 41.5h-7z" />
+          <path
+            fill="#b9e9c8"
+            d="M42.5 13H56l-1.2 6.25h-4L48 33c-1.4 7-5.8 10.5-12.6 10.5-4.4 0-7.8-1.8-9.6-4.8l4.3-5.2c1.6 2.4 3 3.55 5.35 3.55 3.1 0 4.8-1.8 5.5-5.25l2.6-12.55h-4.93z"
+          />
+        </svg>
+      </a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#architecture">Architecture</a>
+      </nav>
+      <div class="social">
+        <a class="profile-icon" href="https://github.com/Vjayveersinh" aria-label="GitHub" title="GitHub">
+          <svg aria-hidden="true"><use href="#icon-github" /></svg>
+        </a>
+        <a class="profile-icon" href="https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/"
+          aria-label="LinkedIn" title="LinkedIn">
+          <svg aria-hidden="true"><use href="#icon-linkedin" /></svg>
+        </a>
+        <a class="pill dark" href="#contact">Contact Me</a>
+      </div>
+    </header>
 
-  <title>Jayveersinh Vihol | Cloud & Full-Stack Builder</title>
-  <meta
-    name="description"
-    content="Jayveersinh Vihol portfolio. Cloud-focused IT professional building AWS projects, full-stack systems, and business-driven applications like Revenue Leak Detection for Shopify."
-  />
-
-  <meta property="og:title" content="Jayveersinh Vihol | Cloud & Full-Stack Builder" />
-  <meta
-    property="og:description"
-    content="Portfolio showcasing AWS projects, cloud deployments, and business-focused software systems."
-  />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://dc61g20ci9ox4.cloudfront.net/" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-</head>
-<body>
-  <header class="site-header" id="home">
-    <nav class="navbar container" aria-label="Primary navigation">
-      <a class="logo" href="#home">Jayveersinh Vihol</a>
-
-      <button
-        class="nav-toggle"
-        aria-expanded="false"
-        aria-controls="nav-menu"
-        aria-label="Toggle navigation"
-        type="button"
-      >
-        <span></span><span></span><span></span>
-      </button>
-
-      <ul class="nav-menu" id="nav-menu">
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-
-    <section class="hero container">
-      <div class="eyebrow reveal">Cloud Projects • AWS • Product Thinking</div>
-
-      <div class="hero-grid">
-        <div class="hero-copy reveal">
-          <p class="hero-kicker">Hello, I’m</p>
-          <h1>
-            Jayveersinh
-            <span>Vihol</span>
-          </h1>
-
-          <p class="hero-role">AWS Cloud Practitioner | Cloud & Full-Stack Builder</p>
-
-          <p class="hero-text">
-            Cloud-focused IT professional with 5+ years of experience in infrastructure support,
-            system administration, and hybrid environments. I build secure AWS deployments,
-            business-driven applications, and practical systems that solve real operational problems.
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">View Projects</a>
-            <a class="btn btn-secondary" href="#contact">Contact Me</a>
-          </div>
-
-          <div class="hero-actions hero-links">
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/Vjayveersinh/My-Portfolio/tree/main"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            <a
-              class="btn btn-secondary"
-              href="https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a class="btn btn-secondary" href="revenue-leak.html">Revenue Leak Case Study</a>
-          </div>
+    <main id="portfolio">
+      <section class="intro">
+        <p class="kicker">E-commerce · AWS · DevOps</p>
+        <h1>Jayveersinh Vihol</h1>
+        <p class="role"><strong>Shopify Engineer | AWS Cloud &amp; DevOps</strong></p>
+        <p class="summary">
+          I’ve spent 5+ years troubleshooting applications. Today I work in e-commerce and build on AWS, from
+          the site you’re reading to the service that delivers your message.
+        </p>
+        <div class="actions">
+          <a class="pill dark" href="#projects">View Projects</a><a class="pill" href="#skills">My Skills</a>
         </div>
+      </section>
 
-        <div class="hero-panel reveal">
-          <div class="panel-label">Featured Work</div>
+      <section id="about" class="panel">
+        <h2>A little more about me</h2>
+        <div class="about-copy">
+          <p>
+            I’m Jay, a Toronto-based technology professional who enjoys figuring out why things break and
+            how to prevent them from happening again.
+          </p>
+          <p>
+            Working in application support has taught me how a seemingly small technical issue can affect
+            an entire customer journey. A failed API request, an incorrect configuration or an unexpected
+            application behaviour can prevent customers from completing a purchase.
+          </p>
+          <p>
+            Over the years, I’ve developed a strong interest in understanding the infrastructure behind
+            these applications. That curiosity led me to AWS, where I began building and deploying my own
+            projects, experimenting with serverless architecture and learning how to secure cloud resources.
+          </p>
+          <p>
+            Outside of work, I enjoy gaming, travelling and exploring new technologies through personal
+            projects.
+          </p>
+        </div>
+      </section>
 
-          <div class="feature-stack">
-            <article class="feature-card">
-              <div class="feature-top">
-                <h3>Revenue Leak Detection System</h3>
-                <span class="badge">Case Study</span>
-              </div>
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">My Projects</h2>
+        <a href="#shopify" class="shopify-card"
+          ><div class="art">
+            <svg viewBox="0 0 300 97" aria-hidden="true">
+              <path
+                d="M78 40h41l-6-6m6 6-6 6m66-6h41l-6-6m6 6-6 6"
+                fill="none"
+                stroke="#374432"
+                stroke-width="1.6"
+              />
+              <g transform="translate(25,14)">
+                <g class="node" fill="none" stroke="#55892b" stroke-width="2.2">
+                  <path d="M6 15H44L48 48H2Z M16 17V11a9 9 0 0 1 18 0v6" />
+                  <path d="M30 24q-10-3-10 3t8 6q5 10-10 7" />
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Shopify
+                </text>
+              </g>
+              <g transform="translate(125,14)">
+                <g class="node" fill="none" stroke="#344139" stroke-width="2.2">
+                  <path d="M4 3h32v17M4 3v43h19M11 13h17M11 21h10M11 29h6" />
+                  <circle cx="32" cy="31" r="10" />
+                  <path d="m39 38 9 9" />
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Order review
+                </text>
+              </g>
+              <g transform="translate(225,14)">
+                <g class="node" fill="none" stroke="#345b49" stroke-width="2.2">
+                  <path d="M2 46h47M7 45V30h8v15m6 0V18h8v27m6 0V6h8v39" />
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Alerts
+                </text>
+              </g>
+            </svg>
+          </div>
+          <span class="badge">Shopify</span>
+          <h3>Revenue Leak Detection</h3>
+          <p>See how I flag unusually large discounts on Shopify orders for merchant review.</p>
+          <span class="pill">Try the demo →</span></a
+        ><a href="#delivery" class="hosting-card"
+          ><div class="art">
+            <svg viewBox="0 0 300 97" aria-hidden="true">
+              <path
+                d="M78 40h41l-6-6m6 6-6 6m66-6h41l-6-6m6 6-6 6"
+                fill="none"
+                stroke="#374432"
+                stroke-width="1.6"
+              />
+              <g transform="translate(25,14)">
+                <g class="node" fill="none" stroke="#483935" stroke-width="2.2">
+                  <rect x="1" y="5" width="48" height="40" rx="5" />
+                  <path d="M2 16h46M8 11h1m5 0h1m-6 14h30M9 33h19" />
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Browser
+                </text>
+              </g>
+              <g transform="translate(125,14)">
+                <g class="node" fill="none" stroke="white" stroke-width="2.2">
+                  <rect x="-5" y="-5" width="60" height="60" rx="10" fill="#8053c0" stroke="none" />
+                  <g transform="translate(5 5) scale(.8)">
+                    <circle cx="25" cy="25" r="21" />
+                    <ellipse cx="25" cy="25" rx="10" ry="21" />
+                    <path d="M5 19h40M5 31h40" />
+                  </g>
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  CloudFront
+                </text>
+              </g>
+              <g transform="translate(225,14)">
+                <g class="node" fill="none" stroke="white" stroke-width="2.2">
+                  <rect x="-5" y="-5" width="60" height="60" rx="10" fill="#518731" stroke="none" />
+                  <g transform="translate(5 5) scale(.8)">
+                    <ellipse cx="25" cy="9" rx="21" ry="6" />
+                    <path d="M4 9l5 32q16 9 32 0l5-32M6 22q19 20 38 0" />
+                  </g>
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Amazon S3
+                </text>
+              </g>
+            </svg>
+          </div>
+          <span class="badge">AWS</span>
+          <h3>AWS Portfolio Hosting</h3>
+          <p>Follow a page request through CloudFront to my private Amazon S3 bucket.</p>
+          <span class="pill">Explore hosting →</span></a
+        ><a href="#contact-flow" class="contact-card"
+          ><div class="art">
+            <svg viewBox="0 0 300 97" aria-hidden="true">
+              <path
+                d="M78 40h41l-6-6m6 6-6 6m66-6h41l-6-6m6 6-6 6"
+                fill="none"
+                stroke="#374432"
+                stroke-width="1.6"
+              />
+              <g transform="translate(25,14)">
+                <g class="node" fill="none" stroke="white" stroke-width="2.2">
+                  <rect x="-5" y="-5" width="60" height="60" rx="10" fill="#9052b2" stroke="none" />
+                  <g transform="translate(5 5) scale(.8)">
+                    <path d="M13 5H4v40h9M37 5h9v40h-9M21 17l-8 8 8 8m8-16 8 8-8 8" />
+                  </g>
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  API Gateway
+                </text>
+              </g>
+              <g transform="translate(125,14)">
+                <g class="node" fill="none" stroke="white" stroke-width="2.2">
+                  <rect x="-5" y="-5" width="60" height="60" rx="10" fill="#dd7611" stroke="none" />
+                  <g transform="translate(5 5) scale(.8)">
+                    <path d="M10 5h12l16 36h6M25 13 10 45H4" stroke-width="4" />
+                  </g>
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  Lambda
+                </text>
+              </g>
+              <g transform="translate(225,14)">
+                <g class="node" fill="none" stroke="white" stroke-width="2.2">
+                  <rect x="-5" y="-5" width="60" height="60" rx="10" fill="#4767c1" stroke="none" />
+                  <g transform="translate(5 5) scale(.8)">
+                    <ellipse cx="25" cy="9" rx="20" ry="6" />
+                    <path d="M5 9v32q20 10 40 0V9M5 19q20 10 40 0M5 30q20 10 40 0" />
+                  </g>
+                </g>
+                <text x="25" y="75" text-anchor="middle" font-size="12" font-weight="500" fill="#243422">
+                  DynamoDB
+                </text>
+              </g>
+            </svg>
+          </div>
+          <span class="badge">Serverless</span>
+          <h3>Serverless Contact Form</h3>
+          <p>Trace a message through bot checks, validation and storage in DynamoDB.</p>
+          <span class="pill">See workflow →</span></a
+        >
+      </section>
+
+      <section id="experience" aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        <div class="panel">
+          <article class="job">
+            <p class="job-dates"><time datetime="2026-05">May 2026</time> – present</p>
+            <div>
+              <h3>Shopify Engineer &amp; Analyst, HCLTech</h3>
               <p>
-                Shopify-focused intelligence platform to identify hidden revenue loss from discounts,
-                returns, chargebacks, abandoned checkout, shipping mismatch, inventory issues, and app costs.
+                Own end-to-end operational integrity of multi-region Shopify Plus storefronts
+                (Mattel Creations UK/US, Shoppers US/UK, American Girl).
               </p>
-              <a href="revenue-leak.html" class="text-link">Open project page</a>
-            </article>
+              <ul>
+                <li>
+                  Handle theme deployments, app configuration and incident response, closing
+                  <strong>10–15 incidents a month</strong>, <strong>95% within SLA</strong>.
+                </li>
+                <li>
+                  Build and maintain integrations with Klaviyo, Signifyd, Contentstack, Matrixify, Bubblehouse
+                  and custom middleware, and fix them when they fail in production.
+                </li>
+                <li>
+                  Trace checkout failures, TTFB slowdowns, Liquid errors and script conflicts to a front-end
+                  or back-end root cause with GCP Cloud Logging, Quantum Metric session replay, browser traces,
+                  GitLab and Netlify.
+                </li>
+                <li>Troubleshoot Shopify’s REST and GraphQL Admin APIs and Storefront API with Postman.</li>
+                <li>
+                  Lead smoke testing, regression and go/no-go sign-off for <strong>5–10 releases a month</strong>,
+                  coordinating with engineering, QA, merchandising and marketing in Jira and ServiceNow.
+                </li>
+              </ul>
+            </div>
+          </article>
 
-            <article class="feature-card">
-              <div class="feature-top">
-                <h3>AWS Portfolio Hosting</h3>
-                <span class="badge">Live</span>
-              </div>
+          <article class="job">
+            <p class="job-dates">
+              <time datetime="2024-02">February 2024</time> – <time datetime="2026-06">June 2026</time>
+            </p>
+            <div>
+              <h3>Technical Support Specialist, Shopify</h3>
               <p>
-                Deployed a static website using Amazon S3 and CloudFront, including troubleshooting a real 504 timeout issue.
+                Ranked <strong>#1 in CSAT and productivity</strong> (2024–2025), handling
+                <strong>25+ production support cases per shift</strong>.
               </p>
-              <a
-                href="https://dc61g20ci9ox4.cloudfront.net/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-link"
-              >
-                View live portfolio
-              </a>
-            </article>
+              <ul>
+                <li>
+                  Resolved payment, billing, shipping, integration and configuration issues, including
+                  authentication, access-control and transaction errors.
+                </li>
+                <li>Analyzed logs and reproduced issues in sandbox environments to find root causes.</li>
+                <li>Kept Tier 2/3 escalations <strong>under 5%</strong> through strong first-contact resolution.</li>
+                <li>Validated data with SQL and produced operational reports.</li>
+                <li>Wrote troubleshooting documentation and mentored new advisors.</li>
+              </ul>
+            </div>
+          </article>
 
-            <article class="feature-card">
-              <div class="feature-top">
-                <h3>Serverless Contact Form</h3>
-                <span class="badge">AWS</span>
-              </div>
+          <article class="job">
+            <p class="job-dates">
+              <time datetime="2018-04">April 2018</time> – <time datetime="2020-10">October 2020</time>
+            </p>
+            <div>
+              <h3>IT Specialist, PSIPL (Ahmedabad)</h3>
+              <p>Infrastructure support and system administration.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-title">
+        <div class="skills-heading">
+          <h2 id="skills-title">My Skills</h2>
+          <div id="skill-filters" role="group" aria-label="Filter skills by experience" hidden>
+            <button type="button" data-filter="all" aria-pressed="true">All skills</button>
+            <button type="button" data-filter="work" aria-pressed="false">Professional</button>
+            <button type="button" data-filter="project" aria-pressed="false">Projects</button>
+            <button type="button" data-filter="learning" aria-pressed="false">Learning</button>
+          </div>
+          <span id="skill-status" role="status"></span>
+        </div>
+
+        <div class="skill-grid">
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 18H6a5 5 0 0 1-.5-10A7 7 0 0 1 19 10a4 4 0 0 1 0 8h-2"/>
+                <path d="M12 21V11m-4 4 4-4 4 4"/>
+              </svg>
+              Cloud &amp; Infrastructure
+            </h3>
+            <div data-experience="project">
+              <h4>Hands-on projects</h4>
+              <ul>
+                <li>AWS S3</li>
+                <li>CloudFront</li>
+                <li>EC2</li>
+                <li>VPC</li>
+                <li>IAM</li>
+                <li>Lambda</li>
+                <li>API Gateway</li>
+                <li>DynamoDB</li>
+                <li>CloudWatch</li>
+                <li>Systems Manager Parameter Store</li>
+              </ul>
+            </div>
+            <details>
+              <summary>How I host this site</summary>
               <p>
-                Lambda, API Gateway, and DynamoDB powering a production contact workflow inside this portfolio.
+                I keep the site files in a private S3 bucket. CloudFront serves cached pages and signs
+                requests to S3 when it needs a fresh copy.
               </p>
-              <a href="#contact" class="text-link">See contact section</a>
-            </article>
-          </div>
-        </div>
-      </div>
+              <a href="#delivery">Explore the hosting diagram →</a>
+            </details>
+          </article>
 
-      <div class="stats reveal">
-        <div class="stat">
-          <div class="num" data-target="5">0</div>
-          <div class="label">Years of IT experience</div>
-        </div>
-        <div class="stat">
-          <div class="num" data-target="3">0</div>
-          <div class="label">Core portfolio projects</div>
-        </div>
-        <div class="stat">
-          <div class="num" data-target="10">0</div>
-          <div class="label">Revenue leak categories mapped</div>
-        </div>
-        <div class="stat">
-          <div class="num" data-target="6">0</div>
-          <div class="label">AWS services used hands-on</div>
-        </div>
-      </div>
-    </section>
-  </header>
-
-  <main>
-    <section class="section container" id="about">
-      <div class="section-head reveal">
-        <h2>About Me</h2>
-        <p>
-          I combine cloud infrastructure knowledge with practical troubleshooting and product thinking.
-          My work focuses on AWS deployments, identity and access management, networking basics,
-          system reliability, and business-oriented software systems.
-        </p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card reveal">
-          <div class="card-number">Background</div>
-          <h3>Infrastructure and cloud-focused foundation</h3>
-          <p>
-            Cloud-focused IT professional with 5+ years of experience in infrastructure support,
-            system administration, and hybrid environments.
-          </p>
-          <p>
-            Hands-on experience with AWS services including <strong>EC2, S3, IAM, VPC, RDS, and CloudWatch</strong>.
-            Strong background in identity and access management, network configuration, and system reliability.
-          </p>
-        </div>
-
-        <div class="card reveal">
-          <div class="card-number">Current Focus</div>
-          <h3>Building practical systems</h3>
-          <p>
-            I’m currently expanding my portfolio with AWS and full-stack projects that demonstrate real deployment,
-            debugging, monitoring, and business value.
-          </p>
-          <p>
-            I’m also preparing for the <strong>AWS Certified Solutions Architect – Associate</strong>.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section container" id="projects">
-      <div class="section-head reveal">
-        <h2>Projects</h2>
-        <p>
-          Hands-on work that demonstrates cloud deployment, real troubleshooting, system thinking,
-          and business-focused application building.
-        </p>
-      </div>
-
-      <div class="project-grid">
-        <article class="project-card reveal">
-          <a href="revenue-leak.html" class="project-image-link">
-            <img
-             src="revenue-leak.png"
-              alt="Revenue Leak Detection System dashboard"
-             class="project-image"
-            />
-          </a>
-
-          <div class="project-content">
-            <div class="project-meta">Featured Case Study</div>
-            <h3>Revenue Leak Detection System for Shopify</h3>
-
-            <p>
-              Designed a Shopify-focused revenue intelligence system to detect hidden revenue loss across
-              discounts, returns, chargebacks, abandoned checkout, shipping mismatches, inventory issues,
-              staff-created orders, traffic-without-revenue patterns, and app costs.
-            </p>
-
-            <p>
-              Current MVP implements discount mismatch detection using Shopify order data and findings logic.
-            </p>
-
-            <div class="project-links">
-              <a href="revenue-leak.html">View Case Study</a>
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 4.5a5.5 5.5 0 0 1-7 7L5.8 20a2.1 2.1 0 1 1-3-3l8.4-8.3a5.5 5.5 0 0 1 7-7L15 5l3 3z"/>
+                <path d="m3 3 3 1 3 4-1 1-4-3zM15 14l5.5 5.5-2 2L13 16"/>
+              </svg>
+              Application Support
+            </h3>
+            <div data-experience="work">
+              <h4>Professional experience</h4>
+              <ul>
+                <li>Production support</li>
+                <li>Incident management</li>
+                <li>Root cause analysis</li>
+                <li>Problem management</li>
+                <li>Change management</li>
+                <li>Deployment validation</li>
+                <li>Log analysis</li>
+                <li>API troubleshooting</li>
+              </ul>
             </div>
-          </div>
-        </article>
+            <details>
+              <summary>Investigating a checkout issue</summary>
+              <p>
+                I reproduce the shopper’s steps, compare API responses with the order data, and run the
+                same checkout again after the fix.
+              </p>
+            </details>
+          </article>
 
-        <article class="project-card reveal">
-          <a
-            href="https://dc61g20ci9ox4.cloudfront.net/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="project-image-link"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80"
-              alt="AWS S3 and CloudFront project preview"
-            />
-          </a>
-
-          <div class="project-content">
-            <div class="project-meta">AWS Deployment</div>
-            <h3>AWS S3 + CloudFront Portfolio Website</h3>
-
-            <p>
-              Deployed a static portfolio website using Amazon S3 and CloudFront with global delivery and caching.
-              Troubleshot and resolved a real <strong>504 Gateway Timeout</strong> issue by correcting the origin protocol policy.
-            </p>
-
-            <div class="project-links">
-              <a
-                href="https://dc61g20ci9ox4.cloudfront.net/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Live Demo
-              </a>
-              <a
-                href="https://github.com/Vjayveersinh/My-Portfolio/tree/main"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Source Code
-              </a>
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 3h3l3 12h11l3-9H6m4 4h8"/>
+                <circle cx="9" cy="19.5" r="1.5"/>
+                <circle cx="18" cy="19.5" r="1.5"/>
+              </svg>
+              E-commerce Platforms
+            </h3>
+            <div data-experience="work">
+              <h4>Professional experience</h4>
+              <ul>
+                <li>Shopify</li>
+                <li>Liquid</li>
+                <li>Shopify Admin API</li>
+                <li>Shopify Storefront API</li>
+                <li>Salsify</li>
+                <li>Contentstack</li>
+                <li>Klaviyo</li>
+                <li>Signifyd</li>
+                <li>Searchspring</li>
+                <li>Avalara</li>
+                <li>Auth0</li>
+              </ul>
             </div>
-          </div>
-        </article>
+            <details>
+              <summary>Checking a storefront release</summary>
+              <p>
+                I test product pages, cart updates and checkout before and after a Shopify theme release.
+                If something breaks, I check which theme or app changed.
+              </p>
+            </details>
+          </article>
 
-        <article class="project-card reveal">
-          <a href="#contact" class="project-image-link">
-            <img
-              src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80"
-              alt="Serverless contact form preview"
-            />
-          </a>
-
-          <div class="project-content">
-            <div class="project-meta">Serverless AWS</div>
-            <h3>Serverless Contact Form on AWS</h3>
-
-            <p>
-              Built a serverless contact form backend using API Gateway, AWS Lambda, and DynamoDB to process and store submissions.
-              Configured IAM least-privilege access, request validation, and end-to-end API testing.
-            </p>
-
-            <div class="project-links">
-              <a href="#contact">See Contact Form</a>
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="4" width="17" height="13" rx="2"/>
+                <path d="M2 20h20M9 8l-2.5 2.5L9 13m6-5 2.5 2.5L15 13m-2-6-2 7"/>
+              </svg>
+              Development &amp; APIs
+            </h3>
+            <div data-experience="work">
+              <h4>Professional experience</h4>
+              <ul>
+                <li>JavaScript</li>
+                <li>SQL</li>
+                <li>REST APIs</li>
+                <li>GraphQL</li>
+                <li>HTML and CSS</li>
+              </ul>
             </div>
-          </div>
-        </article>
-
-        <article class="project-card reveal">
-          <a href="#projects" class="project-image-link">
-            <img
-              src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-              alt="Infrastructure as Code project preview"
-            />
-          </a>
-
-          <div class="project-content">
-            <div class="project-meta">Planned Project</div>
-            <h3>Infrastructure as Code (Terraform / CloudFormation)</h3>
-
-            <p>
-              Planned project to automate AWS deployments using Infrastructure as Code for repeatable environments
-              across hosting, IAM, monitoring, and supporting resources.
-            </p>
-
-            <div class="project-links">
-              <a href="#contact">Ask Me About This</a>
+            <div data-experience="project">
+              <h4>Hands-on projects</h4>
+              <ul>
+                <li>Python</li>
+                <li>TypeScript</li>
+                <li>Remix</li>
+              </ul>
             </div>
+            <details>
+              <summary>Working with order data</summary>
+              <p data-experience="work">
+                I use SQL and API requests to check whether the order details match what a shopper saw.
+              </p>
+              <p data-experience="project">
+                I built a Remix and TypeScript app that flags unusually large discounts on Shopify orders.
+                <a href="#shopify">Try the discount checker →</a>
+              </p>
+            </details>
+          </article>
+
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="8"/>
+                <path d="m16 16 6 6M4 10h3l2-4 2.5 8 2-4H16"/>
+              </svg>
+              Monitoring &amp; Operations
+            </h3>
+            <div data-experience="work">
+              <h4>Professional experience</h4>
+              <ul>
+                <li>Google Cloud Logging</li>
+                <li>Quantum Metric</li>
+                <li>Postman</li>
+                <li>ServiceNow</li>
+                <li>Jira</li>
+                <li>Salesforce</li>
+              </ul>
+            </div>
+            <div data-experience="project">
+              <h4>Hands-on projects</h4>
+              <ul>
+                <li>AWS CloudWatch</li>
+              </ul>
+            </div>
+            <details>
+              <summary>Tracing a failed request</summary>
+              <p data-experience="work">
+                I match a shopper’s session replay in Quantum Metric with the logs for the same time in
+                Google Cloud Logging.
+              </p>
+              <p data-experience="project">
+                When this contact form returned a 503, I used CloudWatch logs to trace the failure to
+                an incorrectly stored verification secret.
+                <a href="#error-lab">Explore the error lab →</a>
+              </p>
+            </details>
+          </article>
+
+          <article class="skill-card">
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m10 2-.6 2.6-2 .9L5 4.2 2.5 8l2 1.9v4.2l-2 1.9L5 19.8l2.4-1.3 2 .9L10 22h4l.6-2.6 2-.9 2.4 1.3 2.5-3.8-2-1.9V9.9l2-1.9L19 4.2l-2.4 1.3-2-.9L14 2z"/>
+                <circle cx="12" cy="12" r="3.5"/>
+              </svg>
+              DevOps &amp; Automation
+            </h3>
+            <div data-experience="work">
+              <h4>Professional experience</h4>
+              <ul>
+                <li>GitLab</li>
+              </ul>
+            </div>
+            <div data-experience="project">
+              <h4>Hands-on projects</h4>
+              <ul>
+                <li>Git</li>
+                <li>GitHub</li>
+                <li>GitHub Actions</li>
+                <li>CI/CD</li>
+              </ul>
+            </div>
+            <div data-experience="learning">
+              <h4>Currently learning</h4>
+              <ul>
+                <li>Terraform</li>
+              </ul>
+            </div>
+            <p class="next-project" data-experience="learning">
+              <strong>Next project</strong> Rebuilding my AWS infrastructure with Terraform.
+            </p>
+            <details>
+              <summary>Deployments and infrastructure</summary>
+              <p data-experience="work">
+                I review changes in GitLab when a storefront issue appears after a release.
+              </p>
+              <p data-experience="project">
+                My GitHub Actions workflow runs tests, uploads this site to S3, clears the CloudFront
+                cache and checks the live files.
+                <a href="#cicd">See the deployment process →</a>
+              </p>
+              <p data-experience="learning">
+                I’m learning to define AWS resources in Terraform and review planned changes before applying them.
+              </p>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <div class="lower">
+        <section id="credentials" class="panel" aria-labelledby="credentials-title">
+          <h2 id="credentials-title">Credentials</h2>
+
+          <div class="credential-group">
+            <h3>
+              <svg class="cloud-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 19a5 5 0 0 1-.5-10A7 7 0 0 1 19 11a4 4 0 0 1 0 8Z" />
+                <path d="m9 13 2 2 4-4" />
+              </svg>
+              Cloud infrastructure
+            </h3>
+            <ul>
+              <li>
+                <a href="https://www.credly.com/badges/77c0516a-cd40-44b0-976d-3dbcbe9279b3/public_url">
+                  AWS Serverless Demonstrated
+                  <span>View on Credly <span aria-hidden="true">↗</span></span>
+                </a>
+              </li>
+            </ul>
           </div>
-        </article>
-      </div>
-    </section>
 
-    <section class="section container" id="skills">
-      <div class="section-head reveal">
-        <h2>Skills</h2>
-        <p>
-          Cloud, serverless, infrastructure, debugging, and web development skills demonstrated through hands-on work.
-        </p>
-      </div>
-
-      <div class="skills-grid">
-        <div class="card reveal">
-          <div class="card-number">Cloud & AWS</div>
-          <ul class="skills-list">
-            <li>Amazon S3</li>
-            <li>CloudFront</li>
-            <li>IAM Roles, Policies, and Access Management</li>
-            <li>EC2, VPC, RDS, CloudWatch</li>
-            <li>AWS CLI</li>
-            <li>Cloud Deployment and Troubleshooting</li>
-          </ul>
-        </div>
-
-        <div class="card reveal">
-          <div class="card-number">Serverless & APIs</div>
-          <ul class="skills-list">
-            <li>Lambda, API Gateway, DynamoDB</li>
-            <li>API Integration and Request Validation</li>
-            <li>CORS Troubleshooting and Debugging</li>
-            <li>Monitoring and Logging</li>
-            <li>End-to-end API Testing</li>
-          </ul>
-        </div>
-
-        <div class="card reveal">
-          <div class="card-number">Engineering Skills</div>
-          <ul class="skills-list">
-            <li>HTML, CSS, JavaScript</li>
-            <li>Git and GitHub</li>
-            <li>Linux Basics</li>
-            <li>Networking Basics: DNS, HTTP/HTTPS, Security Groups</li>
-            <li>Troubleshooting and Root Cause Analysis</li>
-            <li>Technical Documentation</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="section container" id="contact">
-      <div class="section-head reveal">
-        <h2>Contact</h2>
-        <p>
-          This contact form is connected to a live AWS serverless backend using Lambda, API Gateway, and DynamoDB.
-        </p>
-      </div>
-
-      <div class="contact-layout">
-        <div class="contact-panel reveal">
-          <div class="contact-highlight">
-            Powered by a live <strong>serverless AWS backend</strong> using
-            <strong>Lambda, API Gateway, and DynamoDB</strong>.
+          <div class="credential-group">
+            <h3>
+              <svg class="shopify-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 7h14l2 14H3zM8 9V6a4 4 0 0 1 8 0v3" />
+                <path d="m10 12-2 2.5 2 2.5m4-5 2 2.5-2 2.5" />
+              </svg>
+              Shopify development
+            </h3>
+            <ul>
+              <li>
+                <a href="https://www.credly.com/badges/38588bab-b407-4b0b-882e-0e0df5cd2ffb/linked_in_profile">
+                  Developing Apps for Shopify
+                  <span>View on Credly <span aria-hidden="true">↗</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.credly.com/badges/f024fe4c-3438-4c6c-92a1-985412f97689/linked_in_profile">
+                  Shopify Development Fundamentals
+                  <span>View on Credly <span aria-hidden="true">↗</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.credly.com/badges/43354b3e-6952-45ff-a111-cffe82641195/public_url">
+                  Liquid Storefronts for Theme Developers
+                  <span>View on Credly <span aria-hidden="true">↗</span></span>
+                </a>
+              </li>
+            </ul>
           </div>
 
-          <form class="contact-form" id="contact-form" novalidate>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" placeholder="Your name" required minlength="2" maxlength="80" />
+          <div class="credential-group">
+            <h3>
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="9" r="7" />
+                <path d="m9 9 2 2 4-4M8 15l-1 7 5-3 5 3-1-7" />
+              </svg>
+              IT service management
+            </h3>
+            <ul>
+              <li>ITIL v4</li>
+            </ul>
+          </div>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="your@email.com" required maxlength="120" />
+          <p class="next-credential">
+            <strong>Next credential</strong> AWS Certified Solutions Architect – Associate
+          </p>
+        </section>
 
-            <label for="message">Message</label>
-            <textarea
-              id="message"
-              name="message"
-              rows="6"
-              placeholder="Write your message..."
-              required
-              minlength="10"
-              maxlength="2000"
-            ></textarea>
+        <section class="panel" id="contact" aria-labelledby="contact-title">
+          <div>
+            <h2 id="contact-title">Let’s connect</h2>
+            <p>
+              I’m interested in opportunities involving application support, cloud infrastructure,
+              e-commerce platforms and technical operations.
+            </p>
+            <p>
+              If you’d like to discuss an opportunity or learn more about one of my projects,
+              feel free to reach out.
+            </p>
+          </div>
 
-            <input
-              type="text"
-              id="website"
-              name="website"
-              autocomplete="off"
-              tabindex="-1"
-              class="honeypot"
-              aria-hidden="true"
-            />
-
+          <form id="contact-form" method="post">
+            <label
+              >Name<input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80"
+            /></label>
+            <label
+              >Email<input id="email" name="email" autocomplete="email" required type="email" maxlength="120"
+            /></label>
+            <label
+              >Message<textarea
+                id="message"
+                name="message"
+                rows="4"
+                minlength="10"
+                maxlength="2000"
+                required
+              ></textarea>
+            </label>
+            <!-- This field catches bots that fill in every input. -->
+            <input hidden id="website" name="website" autocomplete="off" tabindex="-1" />
             <div
               class="cf-turnstile"
               data-sitekey="0x4AAAAAAG-p-t5We4NfFPOD"
-              data-theme="dark"
-              data-action="contact"
+              data-theme="light"
               data-size="flexible"
+              data-action="contact"
             ></div>
-
-            <button type="submit" class="btn btn-primary" id="submit-btn">Send Message</button>
-
-            <p id="form-status" class="form-status" aria-live="polite"></p>
+            <!-- JavaScript enables the button on HTTPS. -->
+            <button disabled id="submit-btn" class="pill dark">Send Message</button>
+            <p role="status" id="form-status"></p>
           </form>
-        </div>
 
-        <div class="contact-info reveal">
-          <div class="card">
-            <div class="card-number">Direct Contact</div>
-            <h3>Let’s connect</h3>
-            <p>
-              I’m open to cloud, infrastructure, support, and builder-focused opportunities.
-            </p>
-            <p>
-              Email:
-              <a href="mailto:viholjayveersinh@gmail.com">viholjayveersinh@gmail.com</a>
-            </p>
-            <div class="project-links">
-              <a
-                href="https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/"
-                target="_blank"
-                rel="noopener noreferrer"
+          <div class="contact-links">
+            <h3>Direct contact</h3>
+            <a class="email-link" href="mailto:viholjayveersinh@gmail.com">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4.5" width="20" height="15" rx="3" />
+                <path d="m3 6 9 7 9-7" />
+              </svg>
+              <span>viholjayveersinh@gmail.com</span>
+            </a>
+            <a class="profile-icon" href="https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/"
+              aria-label="LinkedIn" title="LinkedIn">
+              <svg aria-hidden="true"><use href="#icon-linkedin" /></svg>
+            </a>
+            <a class="profile-icon" href="https://github.com/Vjayveersinh" aria-label="GitHub" title="GitHub">
+              <svg aria-hidden="true"><use href="#icon-github" /></svg>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <main id="shopify" class="panel case" hidden>
+      <a href="#projects">← All projects</a>
+      <h1>Revenue Leak Detection</h1>
+      <p>
+        A large discount might be an approved promotion or a mistake. I built a Shopify app to help merchants
+        decide which orders to check first.
+      </p>
+      <h3>Try a sample order</h3>
+      <p>Move the slider to see how the app flags a discount on a $100 order. This example runs locally.</p>
+      <label for="discount">Discount percentage</label
+      ><input type="range" min="0" max="100" value="40" id="discount" /><output
+        id="result"
+        for="discount"
+      ></output>
+      <p>
+        Above 30% the order gets a medium flag. Above 50% it gets a high flag. A flag prompts a review. It
+        doesn’t establish that the merchant lost money.
+      </p>
+      <h3>How I built it</h3>
+      <p>
+        The embedded app uses Shopify’s Admin GraphQL API to read orders. I built the interface with Remix,
+        TypeScript and Polaris. A separate webhook pipeline exports order events to Amazon S3 for future
+        reporting.
+      </p>
+      <a class="pill dark" href="https://github.com/Vjayveersinh/Shopify-Revenue-Leak-App"
+        >View source on GitHub ↗︎</a
+      >
+    </main>
+
+    <main hidden id="architecture" class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-24">
+      <div class="jump">
+        <a href="#projects">← Projects</a><a href="#delivery">Hosting</a
+        ><a href="#contact-flow">Contact flow</a><a href="#security">Security</a
+        ><a href="#error-lab">Error lab</a><a href="#cicd">CI/CD</a>
+      </div>
+      <section class="pt-14 pb-12 sm:pt-20 sm:pb-16 text-center max-w-3xl mx-auto">
+        <p class="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-olive-muted mb-4">
+          dc61g20ci9ox4.cloudfront.net &bull; ca-central-1
+        </p>
+        <h1 class="font-script text-5xl sm:text-6xl md:text-[68px] leading-[1.15] text-olive mb-5">
+          How my portfolio works
+        </h1>
+        <p class="text-sm sm:text-base text-olive-muted leading-relaxed max-w-2xl mx-auto mb-8">
+          An interactive look under the hood of my serverless AWS portfolio and contact pipeline. Explore how
+          traffic travels securely from your browser to private storage, how bots are filtered before touching
+          DynamoDB, and how failures are handled gracefully.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <span
+            class="px-4 py-2 rounded-full bg-pastel-mintBadge border border-pastel-mint text-olive text-xs font-semibold shadow-sm"
+          >
+            HTTPS + OAC
+          </span>
+          <span
+            class="px-4 py-2 rounded-full bg-pastel-peachBadge border border-pastel-peach text-olive text-xs font-semibold shadow-sm"
+          >
+            1 req/s &middot; 5 Burst
+          </span>
+          <span
+            class="px-4 py-2 rounded-full bg-pastel-lavenderBadge border border-pastel-lavender text-olive text-xs font-semibold shadow-sm"
+          >
+            16 KB Payload Cap
+          </span>
+          <span
+            class="px-4 py-2 rounded-full bg-white border border-olive-border text-olive text-xs font-semibold shadow-sm"
+          >
+            15s Timeout
+          </span>
+        </div>
+      </section>
+
+      <section id="delivery" class="scroll-mt-28 mb-14 sm:mb-20">
+        <div class="bg-white rounded-[32px] border border-olive-border shadow-soft overflow-hidden">
+          <div
+            class="p-6 sm:p-8 border-b border-olive-border/70 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+          >
+            <div>
+              <span
+                class="inline-block px-3 py-1 rounded-full bg-pastel-mintBadge text-olive text-xs font-semibold mb-2"
               >
-                LinkedIn
-              </a>
-              <a
-                href="https://github.com/Vjayveersinh/My-Portfolio/tree/main"
-                target="_blank"
-                rel="noopener noreferrer"
+                Sketch 01 &bull; Static Delivery
+              </span>
+              <h2 class="font-script text-3xl sm:text-4xl text-olive">
+                Visitor Delivery: CloudFront &rarr; Private S3
+              </h2>
+              <p class="text-sm text-olive-muted mt-1">
+                S3 is completely locked down. Only CloudFront with Origin Access Control (OAC) can read the
+                site files.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btnNormalVisit"
+                type="button"
+                class="mode-btn active px-4 py-2.5 rounded-full border border-olive-border text-xs sm:text-sm font-medium transition-all"
               >
-                GitHub
-              </a>
+                Normal Visit (200 OK)
+              </button>
+              <button
+                id="btnDirectS3"
+                type="button"
+                class="mode-btn px-4 py-2.5 rounded-full border border-olive-border bg-white text-olive text-xs sm:text-sm font-medium hover:bg-cream transition-all"
+              >
+                Direct S3 Access (403 Forbidden)
+              </button>
+            </div>
+          </div>
+
+          <div class="diagram sketch-grid bg-[#FAFBF5] p-5 sm:p-8">
+            <svg
+              id="deliverySvg"
+              viewBox="0 0 880 260"
+              class="w-full h-auto max-h-[300px]"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                id="pathBrowserToCF"
+                d="M168 128 H292"
+                stroke="#2A381D"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                class="flow-dash"
+              />
+              <path
+                id="pathCFToOAC"
+                d="M452 128 H540"
+                stroke="#2A381D"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                class="flow-dash"
+              />
+              <path
+                id="pathOACToS3"
+                d="M664 128 H720"
+                stroke="#2A381D"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                class="flow-dash"
+              />
+
+              <path
+                id="pathDirectBlocked"
+                d="M168 175 C320 245, 580 245, 718 175"
+                stroke="#B42318"
+                stroke-width="2.5"
+                stroke-dasharray="6 6"
+                fill="none"
+                opacity="0"
+                class="transition-opacity duration-300"
+              />
+
+              <!-- Browser -->
+              <g transform="translate(36, 78)">
+                <rect width="132" height="100" rx="18" fill="#FFFFFF" stroke="#2A381D" stroke-width="2" />
+                <circle cx="24" cy="22" r="3.5" fill="#F2DDD7" stroke="#2A381D" stroke-width="1" />
+                <circle cx="36" cy="22" r="3.5" fill="#CFE4D7" stroke="#2A381D" stroke-width="1" />
+                <circle cx="48" cy="22" r="3.5" fill="#E1E3F4" stroke="#2A381D" stroke-width="1" />
+                <line x1="12" y1="34" x2="120" y2="34" stroke="#E2E2D5" stroke-width="1.5" />
+                <text
+                  x="66"
+                  y="60"
+                  text-anchor="middle"
+                  fill="#2A381D"
+                  font-family="Inter, sans-serif"
+                  font-size="13"
+                  font-weight="700"
+                >
+                  Browser
+                </text>
+                <text
+                  x="66"
+                  y="79"
+                  text-anchor="middle"
+                  fill="#58604F"
+                  font-family="Inter, sans-serif"
+                  font-size="10.5"
+                >
+                  Visitor (HTTPS)
+                </text>
+              </g>
+
+              <!-- CloudFront -->
+              <g id="nodeCF" transform="translate(292, 68)">
+                <rect width="160" height="120" rx="20" fill="#CFE4D7" stroke="#2A381D" stroke-width="2" />
+                <circle cx="80" cy="40" r="18" fill="#FFFFFF" stroke="#2A381D" stroke-width="1.8" />
+                <path d="M68 40 H92 M80 28 V52" stroke="#2A381D" stroke-width="1.5" />
+                <circle cx="80" cy="40" r="7" fill="#CFE4D7" stroke="#2A381D" stroke-width="1.5" />
+                <text
+                  x="80"
+                  y="78"
+                  text-anchor="middle"
+                  fill="#2A381D"
+                  font-family="Inter, sans-serif"
+                  font-size="13.5"
+                  font-weight="700"
+                >
+                  CloudFront CDN
+                </text>
+                <text
+                  x="80"
+                  y="96"
+                  text-anchor="middle"
+                  fill="#3D4C30"
+                  font-family="Inter, sans-serif"
+                  font-size="9.5"
+                >
+                  dc61g20ci9ox4.cloudfront.net
+                </text>
+                <text
+                  x="80"
+                  y="110"
+                  text-anchor="middle"
+                  fill="#3D4C30"
+                  font-family="Inter, sans-serif"
+                  font-size="9.5"
+                  font-weight="600"
+                >
+                  TLS / HTTPS Edge
+                </text>
+              </g>
+
+              <!-- Origin Access Control -->
+              <g id="nodeOAC" transform="translate(540, 88)">
+                <rect width="124" height="80" rx="16" fill="#F2DDD7" stroke="#2A381D" stroke-width="2" />
+                <rect
+                  x="49"
+                  y="16"
+                  width="26"
+                  height="20"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke="#2A381D"
+                  stroke-width="1.6"
+                />
+                <path d="M55 16 V11 C55 6 69 6 69 11 V16" stroke="#2A381D" stroke-width="1.6" fill="none" />
+                <circle cx="62" cy="26" r="2.2" fill="#2A381D" />
+                <text
+                  x="62"
+                  y="54"
+                  text-anchor="middle"
+                  fill="#2A381D"
+                  font-family="Inter, sans-serif"
+                  font-size="12"
+                  font-weight="700"
+                >
+                  OAC SigV4
+                </text>
+                <text
+                  x="62"
+                  y="69"
+                  text-anchor="middle"
+                  fill="#5A423C"
+                  font-family="Inter, sans-serif"
+                  font-size="9.5"
+                >
+                  Signed Origin
+                </text>
+              </g>
+
+              <!-- Private S3 bucket -->
+              <g id="nodeS3" transform="translate(720, 68)">
+                <rect width="128" height="120" rx="20" fill="#E1E3F4" stroke="#2A381D" stroke-width="2" />
+                <path
+                  d="M46 28 L82 28 L76 62 L52 62 Z"
+                  fill="#FFFFFF"
+                  stroke="#2A381D"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <ellipse
+                  cx="64"
+                  cy="28"
+                  rx="18"
+                  ry="5.5"
+                  fill="#CFE4D7"
+                  stroke="#2A381D"
+                  stroke-width="1.8"
+                />
+                <text
+                  x="64"
+                  y="84"
+                  text-anchor="middle"
+                  fill="#2A381D"
+                  font-family="Inter, sans-serif"
+                  font-size="13"
+                  font-weight="700"
+                >
+                  Private S3
+                </text>
+                <text
+                  x="64"
+                  y="100"
+                  text-anchor="middle"
+                  fill="#3D4263"
+                  font-family="Inter, sans-serif"
+                  font-size="9.5"
+                >
+                  Block Public Access
+                </text>
+                <text
+                  x="64"
+                  y="112"
+                  text-anchor="middle"
+                  fill="#3D4263"
+                  font-family="Inter, sans-serif"
+                  font-size="9"
+                  font-weight="600"
+                >
+                  Site content
+                </text>
+              </g>
+
+              <g id="packetNormal">
+                <circle r="9" fill="#2A381D">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M168 128 H720" />
+                </circle>
+                <circle r="4" fill="#CFE4D7">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M168 128 H720" />
+                </circle>
+              </g>
+
+              <g id="badge200" transform="translate(320, 18)">
+                <rect width="240" height="32" rx="16" fill="#DCEEE3" stroke="#2A381D" stroke-width="1.5" />
+                <text
+                  x="120"
+                  y="20.5"
+                  text-anchor="middle"
+                  fill="#2A381D"
+                  font-family="Inter, sans-serif"
+                  font-size="11.5"
+                  font-weight="700"
+                >
+                  ✓ 200 OK — Served securely via OAC
+                </text>
+              </g>
+
+              <g
+                id="badge403"
+                transform="translate(300, 206)"
+                opacity="0"
+                class="transition-opacity duration-300"
+              >
+                <rect width="280" height="34" rx="17" fill="#FEE4E2" stroke="#B42318" stroke-width="1.8" />
+                <text
+                  x="140"
+                  y="21.5"
+                  text-anchor="middle"
+                  fill="#B42318"
+                  font-family="Inter, sans-serif"
+                  font-size="11.5"
+                  font-weight="700"
+                >
+                  ✕ 403 Forbidden — Direct S3 Blocked!
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- setDeliveryMode() restores this text when you switch back. -->
+          <div
+            class="px-6 py-4 bg-white border-t border-olive-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm"
+          >
+            <p id="deliveryStatusText" class="text-olive-muted">
+              <strong class="text-olive">Normal Visit:</strong> Requests arrive over HTTPS at CloudFront,
+              which serves cached content when available. On a cache miss, CloudFront signs a request to
+              private S3 using OAC.
+            </p>
+            <span
+              id="deliveryStatusPill"
+              class="px-3 py-1 rounded-full bg-pastel-mintBadge text-olive font-semibold whitespace-nowrap self-start sm:self-auto"
+            >
+              Status: 200 OK
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact-flow" class="scroll-mt-28 mb-14 sm:mb-20">
+        <div class="bg-white rounded-[32px] border border-olive-border shadow-soft overflow-hidden">
+          <div
+            class="p-6 sm:p-8 border-b border-olive-border/70 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+          >
+            <div>
+              <span
+                class="inline-block px-3 py-1 rounded-full bg-pastel-lavenderBadge text-olive text-xs font-semibold mb-2"
+              >
+                Sketch 02 &bull; 5-Step Serverless Pipeline
+              </span>
+              <h2 class="font-script text-3xl sm:text-4xl text-olive">Contact Form Pipeline</h2>
+              <p class="text-sm text-olive-muted mt-1">
+                Every message passes client checks, API throttling, payload limits, and Turnstile verification
+                before being stored in DynamoDB.
+              </p>
+            </div>
+
+            <button
+              id="simulateBtn"
+              type="button"
+              class="px-6 py-3 rounded-full bg-olive hover:bg-olive-dark text-white text-sm font-medium transition-all shadow-sm inline-flex items-center gap-2 self-start lg:self-auto"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Simulate Submission
+            </button>
+          </div>
+
+          <!-- The simulator uses these card IDs to highlight each step. -->
+          <div class="diagram sketch-grid bg-[#FAFBF5] p-6 sm:p-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
+              <div
+                id="stepCard1"
+                class="step-card bg-white rounded-2xl p-4 border-2 border-olive-border transition-all duration-300 flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="w-7 h-7 rounded-full bg-cream text-olive text-xs font-bold flex items-center justify-center"
+                    >1</span
+                  >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-olive-muted"
+                    >Browser</span
+                  >
+                </div>
+                <h3 class="text-sm font-bold text-olive mb-1">Client Validation</h3>
+                <p class="text-xs text-olive-muted leading-relaxed">
+                  Checks required fields, hidden <strong>honeypot</strong> trap, and attaches the
+                  <strong>Cloudflare Turnstile</strong> token.
+                </p>
+              </div>
+
+              <div
+                id="stepCard2"
+                class="step-card bg-white rounded-2xl p-4 border-2 border-olive-border transition-all duration-300 flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="w-7 h-7 rounded-full bg-pastel-peachBadge text-olive text-xs font-bold flex items-center justify-center"
+                    >2</span
+                  >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-olive-muted"
+                    >ca-central-1</span
+                  >
+                </div>
+                <h3 class="text-sm font-bold text-olive mb-1">API Gateway</h3>
+                <p class="text-xs text-olive-muted leading-relaxed">
+                  Enforces rate limit of <strong>1 req/s</strong> and <strong>burst of 5</strong>. Returns
+                  <code>429</code> if exceeded.
+                </p>
+              </div>
+
+              <div
+                id="stepCard3"
+                class="step-card bg-white rounded-2xl p-4 border-2 border-olive-border transition-all duration-300 flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="w-7 h-7 rounded-full bg-pastel-lavenderBadge text-olive text-xs font-bold flex items-center justify-center"
+                    >3</span
+                  >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-olive-muted"
+                    >AWS Lambda</span
+                  >
+                </div>
+                <h3 class="text-sm font-bold text-olive mb-1">16 KB Payload Cap</h3>
+                <p class="text-xs text-olive-muted leading-relaxed">
+                  Strictly measures UTF-8 byte length. Rejects oversized or malformed JSON payloads
+                  immediately.
+                </p>
+              </div>
+
+              <div
+                id="stepCard4"
+                class="step-card bg-white rounded-2xl p-4 border-2 border-olive-border transition-all duration-300 flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="w-7 h-7 rounded-full bg-pastel-peachBadge text-olive text-xs font-bold flex items-center justify-center"
+                    >4</span
+                  >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-olive-muted"
+                    >Siteverify</span
+                  >
+                </div>
+                <h3 class="text-sm font-bold text-olive mb-1">Turnstile Verify</h3>
+                <p class="text-xs text-olive-muted leading-relaxed">
+                  Lambda calls Cloudflare's <strong>Siteverify API</strong> server-side to confirm the visitor
+                  is human.
+                </p>
+              </div>
+
+              <div
+                id="stepCard5"
+                class="step-card bg-white rounded-2xl p-4 border-2 border-olive-border transition-all duration-300 flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="w-7 h-7 rounded-full bg-pastel-mintBadge text-olive text-xs font-bold flex items-center justify-center"
+                    >5</span
+                  >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-olive-muted"
+                    >Storage</span
+                  >
+                </div>
+                <h3 class="text-sm font-bold text-olive mb-1">DynamoDB Write</h3>
+                <p class="text-xs text-olive-muted leading-relaxed">
+                  Saves record with a unique <strong>UUID</strong> and <strong>UTC timestamp</strong>. Returns
+                  <code>200 OK</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 bg-[#1F2A15] text-[#E6EBD9] font-mono text-xs sm:text-[13px]">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+              <span class="text-white/80 font-sans font-semibold text-xs uppercase tracking-wider"
+                >Live Pipeline Log</span
+              >
+              <span
+                id="simStatusLabel"
+                class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-[#CFE4D7]"
+                >Ready</span
+              >
+            </div>
+            <div role="log" id="simLog" class="space-y-1.5 min-h-[76px]">
+              <p class="text-white/60">
+                &gt; Click "Simulate Submission" above to watch a request flow through all 5 stages.
+              </p>
             </div>
           </div>
         </div>
+      </section>
+
+      <section id="security" class="scroll-mt-28 mb-14 sm:mb-20">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-olive-muted mb-2">
+            Defense in Depth
+          </p>
+          <h2 class="font-script text-4xl sm:text-5xl text-olive mb-3">Security Features</h2>
+          <p class="text-sm text-olive-muted">
+            Layered protections across edge delivery, input validation, throttling, and automated deployment.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            class="bg-pastel-mint/70 rounded-[28px] p-7 border border-olive-border shadow-soft flex flex-col justify-between"
+          >
+            <div>
+              <span
+                class="inline-block px-3.5 py-1 rounded-full bg-white/80 text-olive text-xs font-semibold mb-4"
+              >
+                Edge &amp; Storage
+              </span>
+              <h3 class="font-script text-3xl text-olive mb-2">Private S3 + CloudFront OAC</h3>
+              <p class="text-sm text-olive-muted leading-relaxed">
+                The S3 bucket has <strong>Block Public Access</strong> turned on. CloudFront uses
+                <strong>Origin Access Control (OAC)</strong> with SigV4 signing so direct S3 URLs are rejected
+                with <code>403 Forbidden</code>.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="bg-pastel-peach/75 rounded-[28px] p-7 border border-olive-border shadow-soft flex flex-col justify-between"
+          >
+            <div>
+              <span
+                class="inline-block px-3.5 py-1 rounded-full bg-white/80 text-olive text-xs font-semibold mb-4"
+              >
+                Bot &amp; Abuse Protection
+              </span>
+              <h3 class="font-script text-3xl text-olive mb-2">Turnstile + Siteverify + Honeypot</h3>
+              <p class="text-sm text-olive-muted leading-relaxed">
+                A hidden honeypot field catches simple scripts in the browser, while
+                <strong>Cloudflare Turnstile</strong> is strictly verified server-side inside AWS Lambda via
+                the <strong>Siteverify API</strong> before any write occurs.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="bg-pastel-lavender/80 rounded-[28px] p-7 border border-olive-border shadow-soft flex flex-col justify-between"
+          >
+            <div>
+              <span
+                class="inline-block px-3.5 py-1 rounded-full bg-white/80 text-olive text-xs font-semibold mb-4"
+              >
+                Throttling &amp; Limits
+              </span>
+              <h3 class="font-script text-3xl text-olive mb-2">1 req/s, Burst 5 &amp; 16 KB Cap</h3>
+              <p class="text-sm text-olive-muted leading-relaxed">
+                API Gateway protects downstream compute with a strict <strong>1 request/second</strong> steady
+                rate and <strong>burst of 5</strong>. Inside Lambda, any request body over
+                <strong>16 KB UTF-8</strong> is rejected to prevent abuse.
+              </p>
+            </div>
+          </div>
+
+          <div
+            id="cicd"
+            class="scroll-mt-28 bg-white rounded-[28px] p-7 border border-olive-border shadow-soft flex flex-col justify-between"
+          >
+            <div>
+              <span
+                class="inline-block px-3.5 py-1 rounded-full bg-cream text-olive text-xs font-semibold mb-4"
+              >
+                CI/CD &amp; Least Privilege
+              </span>
+              <h3 class="font-script text-3xl text-olive mb-2">Automated Main-Branch Deploy</h3>
+              <p class="text-sm text-olive-muted leading-relaxed">
+                Pushes to the <code>main</code> branch deploy using short-lived,
+                <strong>temporary credentials</strong> scoped strictly to syncing the
+                <strong>portfolio files</strong>—no long-lived access keys stored in the repo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="error-lab" class="scroll-mt-28 mb-14 sm:mb-20">
+        <div class="bg-white rounded-[32px] border border-olive-border shadow-soft p-6 sm:p-9">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-cream text-olive text-xs font-semibold mb-2">
+              Interactive Lab
+            </span>
+            <h2 class="font-script text-3xl sm:text-4xl text-olive mb-2">Error &amp; Resilience Lab</h2>
+            <p class="text-sm text-olive-muted">
+              Click a status code below to see how the architecture responds and how errors are handled
+              gracefully.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <button
+              type="button"
+              id="errBtn200"
+              class="err-btn px-4 py-3 rounded-2xl border-2 border-olive bg-pastel-mintBadge text-olive text-sm font-bold transition-all text-left"
+            >
+              <span class="block text-xs font-normal text-olive-muted">Happy Path</span>
+              200 OK
+            </button>
+            <button
+              type="button"
+              id="errBtn403"
+              class="err-btn px-4 py-3 rounded-2xl border-2 border-olive-border bg-white text-olive text-sm font-bold hover:bg-cream transition-all text-left"
+            >
+              <span class="block text-xs font-normal text-olive-muted">Blocked Origin</span>
+              403 Forbidden
+            </button>
+            <button
+              type="button"
+              id="errBtn429"
+              class="err-btn px-4 py-3 rounded-2xl border-2 border-olive-border bg-white text-olive text-sm font-bold hover:bg-cream transition-all text-left"
+            >
+              <span class="block text-xs font-normal text-olive-muted">Burst Exceeded</span>
+              429 Too Many
+            </button>
+            <button
+              type="button"
+              id="errBtn504"
+              class="err-btn px-4 py-3 rounded-2xl border-2 border-olive-border bg-white text-olive text-sm font-bold hover:bg-cream transition-all text-left"
+            >
+              <span class="block text-xs font-normal text-olive-muted">Client Guard</span>
+              504 Gateway Timeout
+            </button>
+          </div>
+
+          <div
+            id="errorDisplayPanel"
+            class="diagram sketch-grid bg-[#FAFBF5] rounded-2xl p-6 border border-olive-border flex flex-col md:flex-row md:items-center gap-5 transition-all"
+          >
+            <div
+              id="errCodeBadge"
+              class="w-20 h-20 rounded-2xl bg-pastel-mint border-2 border-olive flex items-center justify-center text-2xl font-bold text-olive shrink-0"
+            >
+              200
+            </div>
+            <div>
+              <h3 id="errTitle" class="text-lg font-bold text-olive mb-1">
+                Valid Request Stored in DynamoDB
+              </h3>
+              <p aria-live="polite" id="errDesc" class="text-sm text-olive-muted leading-relaxed">
+                The browser passes validation, API Gateway accepts the request under the 1 req/s rate limit,
+                Lambda verifies the 16 KB UTF-8 cap and Cloudflare Turnstile token, and writes the message to
+                DynamoDB with a unique UUID and UTC timestamp.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-8">
+        <div class="mb-6">
+          <h2 class="font-script text-3xl sm:text-4xl text-olive">Resolved Fixes &amp; Lessons Learned</h2>
+          <p class="text-sm text-olive-muted mt-1">
+            Real cloud issues encountered during deployment and how each one strengthened reliability.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-3xl p-6 border border-olive-border shadow-soft">
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-pastel-peachBadge text-olive text-xs font-bold mb-3"
+              >504 Timeout</span
+            >
+            <h3 class="text-base font-bold text-olive mb-1.5">Origin &amp; Client Timeout Guard</h3>
+            <p class="text-xs sm:text-sm text-olive-muted leading-relaxed">
+              Resolved origin connectivity timeout behavior and added a clear 15-second client-side abort
+              timeout so visitors never stare at a frozen submit button.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-olive-border shadow-soft">
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-pastel-lavenderBadge text-olive text-xs font-bold mb-3"
+              >503 Unavailable</span
+            >
+            <h3 class="text-base font-bold text-olive mb-1.5">Service Recovery &amp; Retry UX</h3>
+            <p class="text-xs sm:text-sm text-olive-muted leading-relaxed">
+              Fixed transient upstream service unavailability and improved browser feedback messages so users
+              can safely retry submissions if AWS briefly throttles.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-olive-border shadow-soft">
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-pastel-mintBadge text-olive text-xs font-bold mb-3"
+              >403 Forbidden</span
+            >
+            <h3 class="text-base font-bold text-olive mb-1.5">S3 Bucket Policy &amp; OAC Alignment</h3>
+            <p class="text-xs sm:text-sm text-olive-muted leading-relaxed">
+              Scoped the private S3 bucket policy strictly to CloudFront's OAC service principal—ensuring
+              legitimate CDN traffic gets 200 OK while direct S3 hits stay blocked.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="jump">
+        <a href="#projects">← All projects</a
+        ><a href="https://github.com/Vjayveersinh/My-Portfolio">Portfolio source ↗︎</a
+        ><a href="https://github.com/Vjayveersinh/aws-serverless-contact-form">API source ↗︎</a
+        ><a href="#contact">Contact me</a>
       </div>
-    </section>
-  </main>
+    </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© <span id="year"></span> Jayveersinh Vihol. All rights reserved.</p>
-      <a href="#home">Back to top</a>
+    <footer><a href="#home">↑ Home</a><a href="#projects">Projects</a><a href="#contact">Contact</a></footer>
+    <div class="border-t border-olive-border/60 py-6 text-center">
+      <p class="text-xs text-olive-muted">
+        &copy; <span id="year"></span> Jayveersinh Vihol &bull; Hosted on AWS S3 &amp; CloudFront.
+      </p>
     </div>
-  </footer>
-
-  <script src="script.js"></script>
-</body>
+  </body>
 </html>

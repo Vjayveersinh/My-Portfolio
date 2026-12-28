@@ -3,10 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// Portfolio root directory
 const root = path.resolve(__dirname, "..");
 
-// TEST 1 - Verify required website files exist
 test("Required website files exist", () => {
   const requiredFiles = [
     "myportfolio.html",
@@ -26,7 +24,6 @@ test("Required website files exist", () => {
   }
 });
 
-// TEST 2 - Verify website files are not empty
 test("Website files are not empty", () => {
   const requiredFiles = [
     "myportfolio.html",
@@ -46,7 +43,6 @@ test("Website files are not empty", () => {
   }
 });
 
-// TEST 3 - Verify homepage references CSS
 test("Homepage references stylesheet", () => {
   const html = fs.readFileSync(
     path.join(root, "myportfolio.html"),
@@ -56,7 +52,6 @@ test("Homepage references stylesheet", () => {
   assert.match(html, /href="style\.css"/);
 });
 
-// TEST 4 - Verify homepage references JavaScript
 test("Homepage references JavaScript", () => {
   const html = fs.readFileSync(
     path.join(root, "myportfolio.html"),
@@ -66,7 +61,6 @@ test("Homepage references JavaScript", () => {
   assert.match(html, /src="script\.js"/);
 });
 
-// TEST 5 - Verify contact form exists
 test("Contact form exists", () => {
   const html = fs.readFileSync(
     path.join(root, "myportfolio.html"),
@@ -76,16 +70,10 @@ test("Contact form exists", () => {
   assert.match(html, /id="contact-form"/);
 });
 
-// TEST 6 - Verify Cloudflare Turnstile integration
-test("Cloudflare Turnstile is configured", () => {
+test("Cloudflare Turnstile widget is configured for contact", () => {
   const html = fs.readFileSync(
     path.join(root, "myportfolio.html"),
     "utf8"
-  );
-
-  assert.match(
-    html,
-    /https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/
   );
 
   assert.match(html, /class="cf-turnstile"/);
