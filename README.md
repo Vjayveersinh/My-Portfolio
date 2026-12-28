@@ -6,7 +6,7 @@ encrypted secret management and operational monitoring.
 
 ## Live Website
 
-[View Portfolio](https://dc61g20ci9ox4.cloudfront.net/)
+[View Portfolio](https://jayvihol-tech.com/)
 
 ## Project Overview
 
@@ -314,6 +314,6 @@ Currently implementing a GitHub Actions pipeline with:
 
 **Shopify Engineer | AWS Cloud & DevOps**
 
-- [Portfolio](https://dc61g20ci9ox4.cloudfront.net/)
+- [Portfolio](https://jayvihol-tech.com/)
 - [LinkedIn](https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/)
 - [GitHub](https://github.com/Vjayveersinh)
