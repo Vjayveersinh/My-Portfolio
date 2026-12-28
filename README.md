@@ -1,319 +1,160 @@
 # Secure Serverless Portfolio on AWS
 
-A cloud-native portfolio website featuring private S3 storage,
-CloudFront content delivery, a serverless contact API, bot protection,
-encrypted secret management and operational monitoring.
+[![Portfolio CI/CD](https://github.com/Vjayveersinh/My-Portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Vjayveersinh/My-Portfolio/actions/workflows/ci.yml)
+[Live portfolio](https://jayvihol-tech.com/) · [Release workflow](.github/workflows/ci.yml) · [Automated tests](tests/) · [Incident reports](#incident-reports)
 
-## Live Website
+I built and operate [jayvihol-tech.com](https://jayvihol-tech.com/), a portfolio with a private Amazon S3 origin, a serverless contact form and automated releases. I started with a public S3 website. As I added features, I changed how visitors reach the site, how the backend decides which messages to save and how I verify each release.
 
-[View Portfolio](https://jayvihol-tech.com/)
-
-## Project Overview
-
-I initially built this project as a static website hosted on Amazon S3
-and distributed through Amazon CloudFront.
-
-I subsequently expanded the architecture to implement a serverless
-backend, strengthen infrastructure security, protect the contact
-form against automated abuse and improve operational visibility.
-
-The project provided hands-on experience with cloud architecture,
-application security, API integration and production troubleshooting.
-
-## Technology Stack
-
-| Service | Purpose |
-|---|---|
-| Amazon S3 | Private website storage |
-| Amazon CloudFront | Content delivery and HTTPS |
-| Origin Access Control | Restricted S3 origin access |
-| Amazon API Gateway | HTTP API management |
-| AWS Lambda | Serverless backend processing |
-| Amazon DynamoDB | Contact submission storage |
-| AWS IAM | Least-privilege access management |
-| AWS Systems Manager | Encrypted secret storage |
-| AWS KMS | Secret encryption |
-| Amazon CloudWatch | Logging and monitoring |
-| AWS Budgets | Cost monitoring |
-| Cloudflare Turnstile | Bot protection |
-| Python and Boto3 | Backend development |
-| HTML, CSS and JavaScript | Frontend development |
+| Engineering question | My implementation | Evidence |
+| --- | --- | --- |
+| Can visitors bypass CloudFront? | I blocked public S3 access and restricted origin reads to my CloudFront distribution. | An anonymous request to S3 returned HTTP 403 while the public site returned 200. |
+| What happens if bot verification fails? | Lambda checks the token, hostname and action before writing to DynamoDB. | [Contact form tests](tests/contact-form.test.cjs) and the [503 investigation](#incident-reports) |
+| How do I know the right files went live? | GitHub Actions runs 15 tests, publishes five files and compares the public responses byte for byte with the release. | [Deployment workflow](.github/workflows/ci.yml) and [custom domain migration](https://github.com/Vjayveersinh/My-Portfolio/pull/5) |
 
 ## Architecture
 
+The browser makes two separate requests. CloudFront delivers the website. When a visitor sends a message, JavaScript posts it directly to an API Gateway HTTP API in Canada Central.
+
 ```mermaid
 flowchart TD
-    A[Website Visitor] -->|HTTPS| B[Amazon CloudFront]
-    B -->|OAC| C[Private S3 Bucket]
-
-    A --> D[Contact Form]
-    D --> E[Cloudflare Turnstile]
-    E -->|Verification Token| D
-
-    D -->|HTTPS POST| F[API Gateway]
-    F --> G[AWS Lambda]
-
-    G --> H[SSM Parameter Store]
-    H --> I[AWS KMS]
-
-    G -->|Token Verification| J[Cloudflare Siteverify]
-    G -->|Validated Submission| K[DynamoDB]
-
-    G --> L[CloudWatch Logs]
-    F --> M[CloudWatch Metrics]
-
-    N[AWS IAM] -.-> G
+    B[Visitor browser] -. DNS lookup .-> DNS[Spaceship DNS]
+    B -->|HTTPS| CF[CloudFront]
+    ACM[ACM certificate] -. TLS .-> CF
+    CF -->|Viewer request| FN[CloudFront Function]
+    FN -->|www hostname| R[301 to root domain]
+    FN -->|Primary hostname| CACHE[CloudFront cache]
+    CACHE -->|Cache miss via OAC| S3[Private S3 origin]
+    B -->|Get token| T[Cloudflare Turnstile]
+    B -->|POST /contact with token| API[API Gateway]
+    API --> L[Python Lambda]
+    L -->|Read secret| P[SSM Parameter Store]
+    P -. Decrypt .-> K[AWS KMS]
+    L -->|Verify token| V[Cloudflare Siteverify]
+    L -->|Verified messages only| DB[DynamoDB]
+    L -. Logs .-> CW[CloudWatch]
+    API -. Metrics .-> CW
 ```
 
-## Infrastructure Security
+### Website delivery and custom domain
 
-### Private S3 Origin
+- **Private origin.** I moved CloudFront from the S3 website endpoint to the S3 REST endpoint, enabled Block Public Access and removed anonymous read permissions. Origin Access Control (OAC) lets CloudFront sign requests to the bucket.
+- **DNS and TLS.** Spaceship manages DNS for `jayvihol-tech.com` and `www.jayvihol-tech.com`. Both names point to CloudFront. The distribution uses an AWS Certificate Manager certificate in `us-east-1`. I retained the DNS validation records for renewal.
+- **Redirects.** CloudFront redirects HTTP to HTTPS. A viewer-request function sends `www` visitors to the root domain with HTTP 301. I verified that [a project link with a tracking parameter](https://www.jayvihol-tech.com/revenue-leak.html?source=linkedin) kept its path and query string and returned 200 after the redirect.
+- **Browser protections.** The CloudFront response policy sets Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options and Referrer-Policy.
 
-Migrated from a publicly accessible S3 website endpoint to
-a private S3 origin protected by CloudFront Origin Access Control.
+### Contact form
 
-- Enabled S3 Block Public Access.
-- Removed anonymous public-read permissions.
-- Restricted bucket access to the authorized CloudFront distribution.
-- Configured CloudFront to use the S3 REST endpoint.
-- Verified anonymous direct S3 access returns HTTP 403.
-- Verified CloudFront continues serving the website successfully.
+1. The [frontend](script.js) checks the fields, prevents duplicate clicks during submission and sends the message with a Turnstile token.
+2. API Gateway forwards the request to Lambda. The Python handler checks the request size, JSON structure, field types and hidden spam-trap field.
+3. Lambda uses Boto3 to retrieve a `SecureString` from Systems Manager Parameter Store. AWS KMS protects the secret at rest.
+4. Lambda submits the token to Cloudflare Siteverify. It requires a successful response, an approved hostname and the `contact` action.
+5. After verification, Lambda writes the message, a unique submission ID and a UTC timestamp to DynamoDB. The browser receives a JSON response.
 
-### HTTPS and Security Headers
+The Lambda execution role allows the application to retrieve its secret, write contact records and publish logs. The release pipeline uses a separate IAM role.
 
-Configured HTTP-to-HTTPS redirection and applied CloudFront's
-managed security headers policy.
-
-Implemented headers include:
-
-- Strict-Transport-Security
-- X-Content-Type-Options
-- X-Frame-Options
-- Referrer-Policy
-
-### IAM Least Privilege
-
-Reduced Lambda execution permissions to the operations required
-for application functionality.
-
-- DynamoDB write permissions.
-- Parameter Store secret retrieval.
-- CloudWatch logging permissions.
-
-## Serverless Contact Form
-
-The contact form uses an API Gateway HTTP API integrated with
-a Python Lambda function.
-
-### Request Processing
-
-1. The visitor completes the contact form.
-2. Cloudflare Turnstile generates a verification token.
-3. JavaScript submits the request to API Gateway.
-4. Lambda validates the request and input fields.
-5. Lambda retrieves the encrypted Turnstile secret.
-6. Cloudflare verifies the submitted token.
-7. Lambda validates the expected hostname and action.
-8. Verified submissions are stored in DynamoDB.
-9. The API returns a JSON response.
-
-## Application Security Controls
+<details>
+<summary><strong>Input limits, browser permissions and error handling</strong></summary>
 
 | Control | Implementation |
-|---|---|
-| Request size | Maximum 16 KB |
-| Name validation | 2–80 characters |
-| Email validation | Maximum 120 characters |
-| Message validation | 10–2,000 characters |
-| Unexpected fields | Rejected |
-| Invalid JSON | Rejected |
-| Honeypot protection | Enabled |
-| Server-side bot verification | Enabled |
-| API throttling | 1 request per second |
-| Burst limit | 5 requests |
-| CORS | Restricted to portfolio origin |
-| Duplicate submission prevention | Enabled |
-| Secret encryption | AWS KMS |
-| Unique submission identifiers | UUID |
-| Submission timestamps | UTC |
+| --- | --- |
+| Request | JSON object, maximum 16 KiB, unexpected fields rejected |
+| Name, email and message | Name 2–80 characters, email up to 120, message 10–2,000 |
+| Turnstile | Nonempty token up to 2,048 characters, verified on the server |
+| API throttling | Configured rate of 1 request per second with a burst of 5 |
+| CORS | Allowed HTTPS origins include the root domain, www and the original CloudFront hostname |
+| Logging | Request IDs, verification outcomes and diagnostic errors. Message contents, tokens and secrets stay out of application logs. |
 
-## Secret Management
+CORS controls browser access to the API. Lambda independently checks submissions, including requests made outside a browser.
 
-Cloudflare Turnstile credentials are managed using AWS Systems
-Manager Parameter Store.
+| HTTP response | What the visitor experiences |
+| --- | --- |
+| 403 | Verification failed or the token was missing. The form prompts the visitor to verify again. |
+| 429 | Too many requests. The visitor is asked to wait before retrying. |
+| 503 | Verification is temporarily unavailable. The form keeps the draft for another attempt. |
 
-The secret is stored as a SecureString encrypted with an
-AWS-managed KMS key.
+</details>
 
-Lambda retrieves the secret at runtime using Boto3 and
-restricted IAM permissions.
+## Automated releases
 
-Secret values are excluded from frontend source code,
-application logs and DynamoDB submission records.
+I use feature branches and pull requests to review changes. GitHub Actions validates feature pushes and pull requests. Only a push to `main` can start deployment, and validation must pass first.
 
-## Monitoring and Observability
+```mermaid
+flowchart TD
+    A[Feature push or pull request] --> B[Syntax check and 15 tests]
+    B -->|Pass| C[Review and merge]
+    C --> D[Push to main]
+    D --> E[Run checks again]
+    E -->|Pass| F[Assume AWS role via OIDC]
+    F --> G[Upload five files to S3]
+    G --> H[Invalidate CloudFront and wait]
+    H --> I[Compare live files with commit]
+    B -->|Fail| X[Checks fail]
+    E -->|Fail| X
+    I -->|Mismatch| Y[Release needs investigation]
+    I -->|Match| Z[Release verified]
+```
 
-### AWS Lambda
+**Authentication.** GitHub Actions uses OpenID Connect (OIDC) to obtain temporary AWS credentials. The IAM trust policy restricts access to this repository and its main branch. The workflow uses no permanent AWS access keys.
 
-- Invocations
-- Execution duration
-- Error count
-- Success rate
-- Throttled requests
-- Concurrent executions
+**Publishing.** The deployment uploads `revenue-leak.png`, `style.css`, `script.js`, `revenue-leak.html` and finally `myportfolio.html`. Uploading the homepage last reduces the chance that it references assets that have yet to arrive. The workflow does not delete S3 objects.
 
-### API Gateway
+**Verification.** After CloudFront finishes invalidating the cached paths, the runner downloads all five files through `https://jayvihol-tech.com` and checks their contents against the commit. It also compares `/` with `myportfolio.html`. A mismatch fails the workflow after upload. Recovery is manual.
 
-- Request count
-- Average latency
-- HTTP 4XX errors
-- HTTP 5XX errors
+**Release history.** [PR #1](https://github.com/Vjayveersinh/My-Portfolio/pull/1) introduced frontend tests and CI. [PR #2](https://github.com/Vjayveersinh/My-Portfolio/pull/2) isolated AWS authentication testing. [PR #3](https://github.com/Vjayveersinh/My-Portfolio/pull/3) automated deployment. [PR #4](https://github.com/Vjayveersinh/My-Portfolio/pull/4) released the redesign and expanded the suite to 15 tests. [PR #5](https://github.com/Vjayveersinh/My-Portfolio/pull/5) moved release verification to the custom domain.
 
-### Application Logging
+## Run the checks locally
 
-Implemented diagnostic logging for:
+From the repository root, use Node.js 24 to match the CI runner.
 
-- Cloudflare verification errors.
-- HTTP response status codes.
-- Lambda request identifiers.
-- DynamoDB write failures.
-- Successful contact submissions.
+```powershell
+node --check script.js
+node --test
+```
 
-Application logging avoids recording contact message contents,
-secret keys and verification tokens.
+The first command parses the JavaScript without running it. The second runs both test files.
 
-## Real-World Troubleshooting
+| Test suite | Coverage |
+| --- | --- |
+| [Website checks](tests/portfolio.test.cjs) | Required files, nonempty content, stylesheet and script references, form markup and Turnstile configuration |
+| [Contact form checks](tests/contact-form.test.cjs) | HTTPS and offline behavior, token handling, spam trap, request payload, duplicate clicks and responses to 403, 429 and 503 |
 
-### Incident 1 — Contact Form Returning HTTP 503
+The local tests exercise frontend behavior. I separately checked the live form using browser network responses, Lambda request logs, Cloudflare token validation analytics and DynamoDB records.
 
-#### Impact
+## Incident reports
 
-Legitimate contact form submissions failed following the
-Cloudflare Turnstile integration.
+### A valid visitor received HTTP 503
 
-#### Investigation
+**Impact.** Visitors passed the on-screen Turnstile challenge, but the form rejected legitimate messages. Lambda reported successful invocations.
 
-- Inspected API requests using Chrome DevTools.
-- Confirmed client-side token generation.
-- Verified the outgoing request payload.
-- Reviewed Lambda execution metrics.
-- Investigated CloudWatch logs.
-- Enhanced backend diagnostic logging.
+**Investigation.** I confirmed in browser developer tools that the request contained a token. CloudWatch logs showed that Siteverify returned HTTP 400 with `invalid-input-secret`. The encrypted parameter contained descriptive text alongside the secret.
 
-#### Root Cause
+**Resolution.** I corrected the stored value. Because Lambda reads it at runtime, the fix required no code deployment. I verified a successful submission in DynamoDB and confirmed that a missing token still produced HTTP 403.
 
-Cloudflare returned HTTP 400 with an invalid-input-secret error.
+**Operational lesson.** Lambda caught the exception and returned a controlled 503. The invocation completed normally even though the user could not send a message. I check API Gateway 5XX responses alongside Lambda errors when investigating failures.
 
-The encrypted Parameter Store value contained additional
-descriptive text alongside the secret key.
+### A contact request arrived without a token
 
-#### Resolution
+I traced an HTTP 403 to a missing token in the outgoing request. I checked the JavaScript loaded in the browser, refreshed cached assets and confirmed that the next request included the token. The regression suite now covers missing tokens and the expected submission payload.
 
-Corrected the stored secret value and repeated end-to-end
-testing without redeploying Lambda.
+### A deliberate test failure stopped CI
 
-#### Outcome
+I [introduced a failing test](https://github.com/Vjayveersinh/My-Portfolio/commit/706856d) on a feature branch and verified that GitHub Actions reported the failure. I then [reverted the change](https://github.com/Vjayveersinh/My-Portfolio/commit/952374b) and confirmed that the suite passed again. This tested failure detection and recovery before the change reached production.
 
-Contact form functionality was restored and successful
-DynamoDB persistence was verified.
+## Operations and cost controls
 
-### Incident 2 — API Failure Despite Successful Lambda Execution
+- **Monitoring.** I use CloudWatch to review API request volume, latency, 4XX and 5XX responses, Lambda invocations, duration, errors, throttles and concurrency. Request IDs connect verification results with submission outcomes.
+- **Cost controls.** CloudFront caching reduces origin requests. API throttling limits request bursts. AWS Budgets alerts me to actual and forecast spending.
+- **Recovery.** For a faulty frontend release, revert the change through a pull request, merge after validation and verify the redeployed files. DNS, Lambda, API Gateway and CloudFront configuration changes made in their consoles require separate recovery steps.
 
-#### Investigation
+## Next improvements
 
-Lambda monitoring reported successful executions while users
-received HTTP 503 responses.
+- Capture the AWS infrastructure in Terraform and version the backend and edge configuration alongside it.
+- Add CloudWatch alarms for API failures and latency, with SNS notifications.
+- Automate redirect and contact form smoke tests, then document and rehearse rollback.
+- Introduce a Content Security Policy and a DynamoDB retention policy using time to live (TTL).
 
-#### Root Cause
+---
 
-The Lambda function handled verification exceptions internally
-and returned controlled HTTP error responses.
+**Jayveersinh Vihol** · Shopify Engineer | AWS Cloud & DevOps
 
-#### Learning
-
-Application-level HTTP errors and Lambda execution errors
-must be monitored independently.
-
-### Incident 3 — Missing Verification Token
-
-#### Investigation
-
-An API request returned HTTP 403 because the verification
-token was missing from the request payload.
-
-#### Resolution
-
-Inspected the loaded JavaScript, refreshed cached resources,
-verified token generation and confirmed the updated request
-payload contained the verification token.
-
-## Security Testing
-
-| Test | Result |
-|---|---|
-| CloudFront website access | Passed |
-| Direct anonymous S3 access blocked | Passed |
-| HTTPS website access | Passed |
-| Security header inspection | Passed |
-| Encrypted secret retrieval | Passed |
-| Turnstile widget rendering | Passed |
-| Verification token generation | Passed |
-| Server-side verification | Passed |
-| Valid contact submission | Passed |
-| DynamoDB record creation | Passed |
-| Missing-token rejection | Passed |
-
-## Cost Management
-
-- Serverless architecture with usage-based pricing.
-- CloudFront caching to reduce unnecessary origin requests.
-- AWS Budgets for cost monitoring.
-- Actual and forecasted spending alerts.
-- API throttling to help limit excessive requests.
-
-## CI/CD Implementation
-
-Currently implementing a GitHub Actions pipeline with:
-
-- Feature branch development.
-- Pull request validation.
-- Automated JavaScript testing.
-- AWS authentication using OpenID Connect.
-- Least-privilege deployment permissions.
-- Automated S3 deployment.
-- CloudFront cache invalidation.
-- Post-deployment verification.
-
-## Future Improvements
-
-- Infrastructure as Code using Terraform.
-- Automated CloudWatch alarms.
-- Content Security Policy enforcement.
-- Custom domain and AWS Certificate Manager.
-- Automated security regression testing.
-- DynamoDB data retention using TTL.
-- Deployment rollback procedures.
-
-## Key Skills Demonstrated
-
-- AWS cloud architecture
-- Serverless application development
-- Cloud infrastructure security
-- Identity and access management
-- API development and integration
-- Secret management
-- Incident investigation
-- Root cause analysis
-- Monitoring and observability
-- Git version control
-- Cost optimization
-
-## Author
-
-**Jayveersinh Vihol**
-
-**Shopify Engineer | AWS Cloud & DevOps**
-
-- [Portfolio](https://jayvihol-tech.com/)
-- [LinkedIn](https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/)
-- [GitHub](https://github.com/Vjayveersinh)
+[Portfolio](https://jayvihol-tech.com/) · [LinkedIn](https://www.linkedin.com/in/jayveersinh-vihol-4855a31b7/) · [GitHub](https://github.com/Vjayveersinh)
